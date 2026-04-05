@@ -528,8 +528,12 @@
                             <div class="viz-stage" id="vizStage">
                                 {{ heart_graph_html|safe }}
                                 {{ brain_graph_html|safe }}
+                                {{ lung_graph_html|safe }}
+                                {{ liver_graph_html|safe }}
                                 {{ heart_progression_graph_html|safe }}
                                 {{ brain_progression_graph_html|safe }}
+                                {{ lung_progression_graph_html|safe }}
+                                {{ liver_progression_graph_html|safe }}
                             </div>
                         </div>
 
@@ -547,6 +551,8 @@
                                         <select name="progression_disease_type" required>
                                             <option value="heart" {% if progression_selected_disease == 'heart' %}selected{% endif %}>Heart</option>
                                             <option value="brain" {% if progression_selected_disease == 'brain' %}selected{% endif %}>Brain</option>
+                                            <option value="lung" {% if progression_selected_disease == 'lung' %}selected{% endif %}>Lung</option>
+                                            <option value="liver" {% if progression_selected_disease == 'liver' %}selected{% endif %}>Liver</option>
                                         </select>
                                     </div>
                                 </div>

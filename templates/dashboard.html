@@ -177,22 +177,19 @@
             border: 1px solid var(--line);
             border-radius: var(--radius);
             box-shadow: var(--shadow);
-            padding: 48px 10px 10px;
+            padding: 12px;
             min-height: 70vh;
-            overflow-x: auto;
+            overflow: hidden;
             position: relative;
         }
         .viewer-tools {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            width: min(360px, calc(100% - 20px));
+            width: 100%;
             border-radius: 12px;
             border: 1px solid #9cc5f6;
             background: linear-gradient(170deg, #eaf4ff, #dcecff);
             color: #27486f;
             padding: 10px;
-            z-index: 2;
+            margin-bottom: 10px;
         }
         .viewer-tools h3 {
             margin: 0 0 8px;
@@ -220,6 +217,60 @@
         }
         .viewer-tools .btn {
             background: linear-gradient(120deg, #2ea8ff, #3f7dfa);
+        }
+        .viz-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .viz-stage {
+            min-height: 340px;
+            border-radius: 12px;
+            border: 1px solid #d5e7fb;
+            padding: 10px;
+            background:
+                radial-gradient(circle at 18% 10%, rgba(46, 139, 255, 0.12), transparent 38%),
+                linear-gradient(180deg, #fafdff, #f2f8ff);
+            overflow: auto;
+        }
+        .viz-stage:fullscreen,
+        .viz-stage:-webkit-full-screen {
+            width: 100vw;
+            height: 100vh;
+            padding: 18px;
+            border-radius: 0;
+            background: #f6fbff;
+        }
+        .graph-block {
+            border: 1px solid #dbeafb;
+            border-radius: 12px;
+            background: #ffffff;
+            padding: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .graph-block:last-child {
+            margin-bottom: 0;
+        }
+        .graph-block h3 {
+            margin: 0 0 8px;
+            font-family: "Poppins", sans-serif;
+            font-size: .96rem;
+            color: #35567f;
+        }
+        .graph-block .js-plotly-plot,
+        .graph-block .plotly-graph-div {
+            width: 100% !important;
+            min-height: 520px;
+        }
+        .empty-viewer {
+            border: 1px dashed #bad4f2;
+            border-radius: 12px;
+            padding: 18px;
+            color: #5a7899;
+            background: rgba(255, 255, 255, 0.8);
+            text-align: center;
         }
 
         .grid {
@@ -321,7 +372,6 @@
         }
         .resource a { color: #2563eb; text-decoration: none; }
         .resource a:hover { text-decoration: underline; }
-
         @media (max-width: 1050px) {
             .hero { grid-template-columns: 1fr; }
             .grid { grid-template-columns: 1fr; }
@@ -329,10 +379,6 @@
             .resources { grid-template-columns: 1fr; }
             .viewer {
                 min-height: 54vh;
-                padding-top: 170px;
-            }
-            .viewer-tools {
-                width: calc(100% - 20px);
             }
         }
 
@@ -390,9 +436,12 @@
                 overflow-x: hidden;
             }
             .viewer-tools {
-                position: static;
                 width: 100%;
                 margin-bottom: 8px;
+            }
+            .graph-block .js-plotly-plot,
+            .graph-block .plotly-graph-div {
+                min-height: 360px;
             }
             .panel {
                 padding: 10px;
@@ -440,7 +489,7 @@
             <div class="art"></div>
         </div>
 
-        {% set has_output = heart_graph_html or brain_graph_html or heart_progression_graph_html or brain_progression_graph_html or lung_progression_graph_html or liver_progression_graph_html %}
+        {% set has_output = heart_graph_html or brain_graph_html or lung_graph_html or liver_graph_html or heart_progression_graph_html or brain_progression_graph_html or lung_progression_graph_html or liver_progression_graph_html or lung_prediction is defined or liver_prediction is defined %}
         {% if has_output %}
         <div class="viewer">
             <aside class="viewer-tools">
@@ -456,12 +505,164 @@
                 {% if export_error is defined %}<div class="status error">{{ export_error }}</div>{% endif %}
                 {% if export_success is defined %}<div class="status ok">{{ export_success }}</div>{% endif %}
             </aside>
-            {{ heart_graph_html|safe }}
-            {{ brain_graph_html|safe }}
-            {{ heart_progression_graph_html|safe }}
-            {{ brain_progression_graph_html|safe }}
-            {{ lung_progression_graph_html|safe }}
-            {{ liver_progression_graph_html|safe }}
+            <div class="viz-toolbar">
+                <button class="btn" type="button" id="fullscreenBtn">Full Screen Output</button>
+            </div>
+            <div class="viz-stage" id="vizStage">
+                {% if heart_graph_html %}
+                <div class="graph-block">
+                    <h3>Heart 2D-to-3D Reconstruction</h3>
+                    {{ heart_graph_html|safe }}
+                </div>
+                {% endif %}
+
+                {% if brain_graph_html %}
+                <div class="graph-block">
+                    <h3>Brain 2D-to-3D Reconstruction</h3>
+                    {{ brain_graph_html|safe }}
+                </div>
+                {% endif %}
+
+                {% if lung_graph_html %}
+                <div class="graph-block">
+                    <h3>Lung 2D-to-3D Reconstruction</h3>
+                    {{ lung_graph_html|safe }}
+                </div>
+                {% endif %}
+
+                {% if liver_graph_html %}
+                <div class="graph-block">
+                    <h3>Liver 2D-to-3D Reconstruction</h3>
+                    {{ liver_graph_html|safe }}
+                </div>
+                {% endif %}
+
+                {% if heart_progression_graph_html %}
+                <div class="graph-block">
+                    <h3>Heart Disease Progression 3D View</h3>
+                    {{ heart_progression_graph_html|safe }}
+                </div>
+                {% endif %}
+
+                {% if brain_progression_graph_html %}
+                <div class="graph-block">
+                    <h3>Brain Disease Progression 3D View</h3>
+                    {{ brain_progression_graph_html|safe }}
+                </div>
+                {% endif %}
+
+                {% if lung_progression_graph_html %}
+                <div class="graph-block">
+                    <h3>Lung Disease Progression 3D View</h3>
+                    {{ lung_progression_graph_html|safe }}
+                </div>
+                {% endif %}
+
+                {% if liver_progression_graph_html %}
+                <div class="graph-block">
+                    <h3>Liver Disease Progression 3D View</h3>
+                    {{ liver_progression_graph_html|safe }}
+                </div>
+                {% endif %}
+
+                {% if not heart_graph_html and not brain_graph_html and not lung_graph_html and not liver_graph_html and not heart_progression_graph_html and not brain_progression_graph_html and not lung_progression_graph_html and not liver_progression_graph_html %}
+                <div class="empty-viewer">
+                    Run a diagnosis or progression study to display the reconstruction or progression visualization here.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="grid">
+            {% if heart_tumor_percentage is defined %}
+            <div class="panel">
+                <h2>Heart Output Summary</h2>
+                <div class="history-item">
+                    <div><b>Disease Type:</b> {{ heart_disease_type }}</div>
+                    <div><b>Severity / Risk:</b> {{ heart_severity }}</div>
+                    <div><b>Growth %:</b> {{ heart_growth_percentage }} %</div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if brain_prediction is defined %}
+            <div class="panel">
+                <h2>Brain Output Summary</h2>
+                <div class="history-item">
+                    <div><b>Disease Type:</b> {{ brain_disease_type }}</div>
+                    <div><b>Severity / Risk:</b> {{ brain_severity }}</div>
+                    <div><b>Growth %:</b> {{ brain_growth_percentage }} %</div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if lung_prediction is defined %}
+            <div class="panel">
+                <h2>Lung Output Summary</h2>
+                <div class="history-item">
+                    <div><b>Disease Type:</b> {{ lung_disease_type }}</div>
+                    <div><b>Severity / Risk:</b> {{ lung_severity }}</div>
+                    <div><b>Risk Score:</b> {{ lung_risk_score }} / 100</div>
+                    <div><b>Growth %:</b> {{ lung_growth_percentage }} %</div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if liver_prediction is defined %}
+            <div class="panel">
+                <h2>Liver Output Summary</h2>
+                <div class="history-item">
+                    <div><b>Disease Type:</b> {{ liver_disease_type }}</div>
+                    <div><b>Severity / Risk:</b> {{ liver_severity }}</div>
+                    <div><b>Risk Score:</b> {{ liver_risk_score }} / 100</div>
+                    <div><b>Growth %:</b> {{ liver_growth_percentage }} %</div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if heart_relative_growth is defined %}
+            <div class="panel">
+                <h2>Heart Progression Summary</h2>
+                <div class="history-item">
+                    <div><b>Disease Type:</b> {{ heart_progression_disease_type }}</div>
+                    <div><b>Severity / Risk:</b> {{ heart_progression_severity }}</div>
+                    <div><b>Growth %:</b> {{ heart_relative_growth }} %</div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if brain_relative_growth is defined %}
+            <div class="panel">
+                <h2>Brain Progression Summary</h2>
+                <div class="history-item">
+                    <div><b>Disease Type:</b> {{ brain_progression_disease_type }}</div>
+                    <div><b>Severity / Risk:</b> {{ brain_progression_severity }}</div>
+                    <div><b>Growth %:</b> {{ brain_relative_growth }} %</div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if lung_relative_growth is defined %}
+            <div class="panel">
+                <h2>Lung Progression Summary</h2>
+                <div class="history-item">
+                    <div><b>Disease Type:</b> {{ lung_progression_disease_type }}</div>
+                    <div><b>Severity / Risk:</b> {{ lung_progression_severity }}</div>
+                    <div><b>Growth %:</b> {{ lung_relative_growth }} %</div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if liver_relative_growth is defined %}
+            <div class="panel">
+                <h2>Liver Progression Summary</h2>
+                <div class="history-item">
+                    <div><b>Disease Type:</b> {{ liver_progression_disease_type }}</div>
+                    <div><b>Severity / Risk:</b> {{ liver_progression_severity }}</div>
+                    <div><b>Growth %:</b> {{ liver_relative_growth }} %</div>
+                </div>
+            </div>
+            {% endif %}
         </div>
         {% endif %}
 
@@ -584,5 +785,20 @@
             </div>
         </div>
     </div>
+<script>
+    (function () {
+        var fullscreenBtn = document.getElementById("fullscreenBtn");
+        var vizStage = document.getElementById("vizStage");
+        if (fullscreenBtn && vizStage) {
+            fullscreenBtn.addEventListener("click", function () {
+                if (!document.fullscreenElement) {
+                    vizStage.requestFullscreen();
+                } else {
+                    document.exitFullscreen();
+                }
+            });
+        }
+    })();
+</script>
 </body>
 </html>

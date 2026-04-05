@@ -1,13 +1,56 @@
-# Heart_Module
+# Multi_Organ_Imaging_Workbench
 
-Professional multi-organ clinical dashboard with doctor login and analysis modules for:
-- Heart reconstruction and progression
-- Brain detection and progression
-- Lung detection
-- Liver detection
+Professional multi-organ clinical dashboard with a structured multi-organ AI pipeline for:
+- Brain, heart, lung, and liver scan intake
+- Tumor / lesion segmentation
+- 2D-to-3D reconstruction
+- Disease prediction and progression analysis
+- Risk scoring and severity output
 - Unified all-in-one upload flow with disease selector
 - Separate progression workflow with disease selector
 - Patient name registry saved on each upload/progression run
+
+## Simple Tech Stack
+- Python
+- PyTorch / MONAI
+- OpenCV
+- Streamlit / Web App
+
+## Core AI Pipeline
+1. Input
+   CT / MRI scans for Brain, Heart, Lung, and Liver
+2. Segmentation
+   Model target: `MedSAM`
+   Output: highlighted tumor / lesion mask
+3. 2D -> 3D Conversion
+   Model target: `SAM-Med3D`
+   Output: 3D organ visualization
+4. Disease Progression / Prediction
+   Model target: `3D U-Net`
+   Output: prediction map, growth estimate, severity
+5. Risk Scoring
+   Model target: `XGBoost`
+   Output: risk score percentage
+
+## Project Structure
+- `app.py`
+  Flask routes and session flow
+- `datasets/`
+  Organ-specific training and fallback datasets
+- `multi_organ_ai/analysis_service.py`
+  Organ analysis orchestration
+- `multi_organ_ai/progression_service.py`
+  T1/T2 progression orchestration
+- `multi_organ_ai/model_catalog.py`
+  Central model-stack naming
+- `organ_reconstruction/`
+  2D-to-3D reconstruction and progression visualization modules
+- `scan_processing/`
+  Scan validation and preprocessing utilities
+- `models/`
+  Existing prediction backends and training scripts
+- `templates/`
+  Dashboard and UI templates
 
 ## Doctor Login
 - Username: `doctor`

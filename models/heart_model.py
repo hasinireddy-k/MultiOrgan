@@ -18,4 +18,4 @@ y = df["risk"]
 model = RandomForestClassifier()
 model.fit(X, y)
 
-joblib.dump(model, "heart_model.pkl")
+joblib.dump(model, os.path.join("models", "heart_risk_model.pkl"))

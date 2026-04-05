@@ -18,6 +18,6 @@ model = RandomForestClassifier()
 model.fit(X_train, y_train)
 
 # Save model
-joblib.dump(model, "heart_model.pkl")
+joblib.dump(model, os.path.join("models", "heart_risk_model.pkl"))
 
 print("Model trained successfully!")

@@ -1,6 +1,6 @@
 import numpy as np
 import plotly.graph_objects as go
-from reconstruction.brain_3d import (
+from organ_reconstruction.brain_3d import (
     load_brain_volume,
     segment_brain_and_tumor,
     compute_tumor_percentage,

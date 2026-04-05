@@ -7,18 +7,16 @@ from email.message import EmailMessage
 from urllib.parse import quote
 
 from flask import Flask, make_response, redirect, render_template, request, session, url_for
-import plotly.graph_objects as go
 
-from models.brain_model import predict_brain_tumor
-from models.liver_model import predict_liver_condition
-from models.lung_model import predict_lung_condition
-from preprocessing.scan_validation import validate_scan_folder
-from reconstruction.brain_3d import generate_3d_brain
-from reconstruction.brain_progression import compare_brain_progression
-from reconstruction.heart_3d import generate_3d_heart
-from reconstruction.progression import compare_progression
+from multi_organ_ai.analysis_service import analyze_scan
+from multi_organ_ai.progression_service import (
+    progression_brain,
+    progression_heart,
+    progression_liver,
+    progression_lung,
+)
 
-APP_NAME = "Multi-Organ Imaging Workbench"
+APP_NAME = "Multi-Organ Clinical Imaging Workbench"
 app = Flask(__name__, template_folder="templates")
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "dev-secret-key-change-in-production")
 
@@ -218,157 +216,6 @@ def _save_files(files, target_folder):
     return saved_any
 
 
-def _heart_analysis(folder):
-    is_valid, validation_msg = validate_scan_folder(folder, "heart")
-    if not is_valid:
-        raise ValueError(validation_msg)
-
-    fig, tumor_percentage, severity, lesion_centroid = generate_3d_heart(folder)
-    return {
-        "heart_graph_html": fig.to_html(full_html=False),
-        "heart_tumor_percentage": round(tumor_percentage, 2),
-        "heart_severity": severity,
-        "heart_lesion_centroid": lesion_centroid,
-    }
-
-
-def _brain_analysis(folder):
-    is_valid, validation_msg = validate_scan_folder(folder, "brain")
-    if not is_valid:
-        raise ValueError(validation_msg)
-
-    fig, tumor_burden, tumor_centroid = generate_3d_brain(folder)
-    prediction_label, confidence_percent, prediction_method = predict_brain_tumor(folder)
-    if prediction_label == "Tumor Detected":
-        brain_risk_score = float(confidence_percent)
-    else:
-        brain_risk_score = float(max(0.0, 100.0 - confidence_percent))
-    return {
-        "brain_graph_html": fig.to_html(full_html=False),
-        "brain_prediction": prediction_label,
-        "brain_confidence": round(confidence_percent, 2),
-        "brain_model_method": prediction_method,
-        "brain_tumor_burden": round(tumor_burden, 2),
-        "brain_tumor_centroid": tumor_centroid,
-        "brain_risk_score": round(brain_risk_score, 2),
-    }
-
-
-def _lung_analysis(folder):
-    prediction, confidence, method, risk_score = predict_lung_condition(folder)
-    return {
-        "lung_prediction": prediction,
-        "lung_confidence": round(confidence, 2),
-        "lung_model_method": method,
-        "lung_risk_score": round(risk_score, 2),
-    }
-
-
-def _liver_analysis(folder):
-    prediction, confidence, method, risk_score = predict_liver_condition(folder)
-    return {
-        "liver_prediction": prediction,
-        "liver_confidence": round(confidence, 2),
-        "liver_model_method": method,
-        "liver_risk_score": round(risk_score, 2),
-    }
-
-
-def _heart_progression():
-    ok_t1, msg_t1 = validate_scan_folder(HEART_T1_FOLDER, "heart")
-    ok_t2, msg_t2 = validate_scan_folder(HEART_T2_FOLDER, "heart")
-    if not ok_t1 or not ok_t2:
-        raise ValueError(msg_t1 or msg_t2)
-
-    fig, metrics = compare_progression(HEART_T1_FOLDER, HEART_T2_FOLDER)
-    return {
-        "heart_progression_graph_html": fig.to_html(full_html=False),
-        "heart_t1_burden": round(metrics["t1_burden"], 2),
-        "heart_t2_burden": round(metrics["t2_burden"], 2),
-        "heart_absolute_growth": round(metrics["absolute_change"], 2),
-        "heart_relative_growth": round(metrics["relative_change"], 2),
-        "heart_growth_voxels": metrics["growth_voxels"],
-        "heart_regression_voxels": metrics["regression_voxels"],
-    }
-
-
-def _simple_progression_plot(organ_label, t1_score, t2_score):
-    fig = go.Figure()
-    fig.add_trace(
-        go.Scatter(
-            x=["T1", "T2"],
-            y=[t1_score, t2_score],
-            mode="lines+markers",
-            line=dict(color="#2e8bff", width=4),
-            marker=dict(size=10),
-            name=f"{organ_label} Risk",
-        )
-    )
-    fig.update_layout(
-        title=f"{organ_label} Progression Risk Trend",
-        yaxis_title="Risk Score (0-100)",
-        xaxis_title="Timepoint",
-        yaxis=dict(range=[0, 100]),
-        margin=dict(l=20, r=20, t=50, b=20),
-    )
-    return fig
-
-
-def _brain_progression(interval_value, interval_unit):
-    ok_t1, msg_t1 = validate_scan_folder(BRAIN_T1_FOLDER, "brain")
-    ok_t2, msg_t2 = validate_scan_folder(BRAIN_T2_FOLDER, "brain")
-    if not ok_t1 or not ok_t2:
-        raise ValueError(msg_t1 or msg_t2)
-
-    fig, metrics = compare_brain_progression(BRAIN_T1_FOLDER, BRAIN_T2_FOLDER)
-    period_label = f"{interval_value} {interval_unit}{'' if interval_value == 1 else 's'}"
-    monthly_scale = interval_value if interval_unit == "month" else interval_value / 4.345
-    monthly_scale = monthly_scale if monthly_scale > 0 else 1.0
-    normalized_monthly_growth = metrics["absolute_growth"] / monthly_scale
-
-    return {
-        "brain_progression_graph_html": fig.to_html(full_html=False),
-        "brain_t1_burden": round(metrics["t1_burden"], 2),
-        "brain_t2_burden": round(metrics["t2_burden"], 2),
-        "brain_absolute_growth": round(metrics["absolute_growth"], 2),
-        "brain_relative_growth": round(metrics["relative_growth"], 2),
-        "brain_growth_voxels": metrics["growth_voxels"],
-        "brain_regression_voxels": metrics["regression_voxels"],
-        "progression_period_label": period_label,
-        "brain_monthly_growth": round(normalized_monthly_growth, 2),
-    }
-
-
-def _lung_progression():
-    _, _, _, t1_risk = predict_lung_condition(LUNG_T1_FOLDER)
-    _, _, _, t2_risk = predict_lung_condition(LUNG_T2_FOLDER)
-    absolute_change = float(t2_risk - t1_risk)
-    relative_change = float((absolute_change / max(1e-6, t1_risk)) * 100.0) if t1_risk > 0 else 0.0
-    fig = _simple_progression_plot("Lung", t1_risk, t2_risk)
-    return {
-        "lung_progression_graph_html": fig.to_html(full_html=False),
-        "lung_t1_risk": round(t1_risk, 2),
-        "lung_t2_risk": round(t2_risk, 2),
-        "lung_absolute_growth": round(absolute_change, 2),
-        "lung_relative_growth": round(relative_change, 2),
-    }
-
-
-def _liver_progression():
-    _, _, _, t1_risk = predict_liver_condition(LIVER_T1_FOLDER)
-    _, _, _, t2_risk = predict_liver_condition(LIVER_T2_FOLDER)
-    absolute_change = float(t2_risk - t1_risk)
-    relative_change = float((absolute_change / max(1e-6, t1_risk)) * 100.0) if t1_risk > 0 else 0.0
-    fig = _simple_progression_plot("Liver", t1_risk, t2_risk)
-    return {
-        "liver_progression_graph_html": fig.to_html(full_html=False),
-        "liver_t1_risk": round(t1_risk, 2),
-        "liver_t2_risk": round(t2_risk, 2),
-        "liver_absolute_growth": round(absolute_change, 2),
-        "liver_relative_growth": round(relative_change, 2),
-    }
-
-
 @app.route("/")
 def index():
     return render_home()
@@ -483,14 +330,7 @@ def analyze():
     _register_patient(patient_name, disease_type, "analysis", clinical_status)
 
     try:
-        if disease_type == "heart":
-            result = _heart_analysis(disease_folder_map[disease_type])
-        elif disease_type == "brain":
-            result = _brain_analysis(disease_folder_map[disease_type])
-        elif disease_type == "lung":
-            result = _lung_analysis(disease_folder_map[disease_type])
-        else:
-            result = _liver_analysis(disease_folder_map[disease_type])
+        result = analyze_scan(disease_type, disease_folder_map[disease_type])
     except ValueError as exc:
         return render_home(
             result_error=str(exc),
@@ -544,7 +384,7 @@ def progression_run():
 
     try:
         if progression_disease == "heart":
-            result = _heart_progression()
+            result = progression_heart(HEART_T1_FOLDER, HEART_T2_FOLDER)
         elif progression_disease == "brain":
             interval_value_text = request.form.get("interval_value", "1").strip()
             interval_unit = request.form.get("interval_unit", "week").strip().lower()
@@ -554,11 +394,11 @@ def progression_run():
                 interval_value = 1
             if interval_unit not in ("week", "month"):
                 interval_unit = "week"
-            result = _brain_progression(interval_value, interval_unit)
+            result = progression_brain(BRAIN_T1_FOLDER, BRAIN_T2_FOLDER, interval_value, interval_unit)
         elif progression_disease == "lung":
-            result = _lung_progression()
+            result = progression_lung(LUNG_T1_FOLDER, LUNG_T2_FOLDER)
         else:
-            result = _liver_progression()
+            result = progression_liver(LIVER_T1_FOLDER, LIVER_T2_FOLDER)
     except ValueError as exc:
         return render_home(
             progression_error=str(exc),

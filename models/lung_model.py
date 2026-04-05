@@ -7,8 +7,8 @@ MODEL_CANDIDATES = [
     os.path.join("models", "lung_best_model.h5"),
     os.path.join("models", "lung_model.keras"),
     os.path.join("models", "lung_model.h5"),
-    os.path.join("brain_module", "models", "lung_best_model.keras"),
-    os.path.join("brain_module", "models", "lung_model.h5"),
+    os.path.join("datasets", "brain", "models", "lung_best_model.keras"),
+    os.path.join("datasets", "brain", "models", "lung_model.h5"),
 ]
 IMG_SIZE = 224
 VALID_EXTENSIONS = (".png", ".jpg", ".jpeg")

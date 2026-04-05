@@ -12,7 +12,7 @@ EPOCHS_HEAD = 8
 EPOCHS_FINETUNE = 10
 SEED = 42
 
-DATA_ROOT = os.path.join("brain_module", "data")
+DATA_ROOT = os.path.join("datasets", "brain", "data")
 YES_DIR = os.path.join(DATA_ROOT, "yes")
 NO_DIR = os.path.join(DATA_ROOT, "no")
 OUTPUT_MODEL = os.path.join("models", "brain_model.h5")
@@ -35,7 +35,7 @@ def build_dataset():
             labels.append(0)
 
     if not image_paths:
-        raise ValueError("No training images found in brain_module/data.")
+        raise ValueError("No training images found in datasets/brain/data.")
 
     image_paths = np.array(image_paths)
     labels = np.array(labels, dtype=np.int32)

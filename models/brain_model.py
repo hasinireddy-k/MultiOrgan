@@ -1,12 +1,12 @@
 import os
 import cv2
 import numpy as np
-from reconstruction.brain_3d import load_brain_volume, segment_brain_and_tumor, compute_tumor_percentage
+from organ_reconstruction.brain_3d import load_brain_volume, segment_brain_and_tumor, compute_tumor_percentage
 
 MODEL_PATH = os.path.join("models", "brain_model.h5")
 IMG_SIZE = 128
 VALID_EXTENSIONS = (".png", ".jpg", ".jpeg")
-FALLBACK_MODEL_PATH = os.path.join("brain_module", "models", "brain_model.h5")
+FALLBACK_MODEL_PATH = os.path.join("datasets", "brain", "models", "brain_model.h5")
 MAX_SLICES_FOR_INFERENCE = 24
 
 
