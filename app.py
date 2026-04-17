@@ -186,12 +186,21 @@ def render_home(**kwargs):
     is_authenticated = bool(session.get("doctor_authenticated"))
     profile = session.get("doctor_profile", {})
     template_name = "dashboard.html" if is_authenticated else "login.html"
+    
+    # Check if there are any graph outputs to display
+    has_output = any(key.endswith("_graph_html") for key in kwargs.keys())
+    
+    # Get profile data for dashboard
+    profile_data = _profile_snapshot() if is_authenticated else None
+    
     return render_template(
         template_name,
         app_name=APP_NAME,
         is_authenticated=is_authenticated,
         doctor_profile=profile,
         patient_history=_recent_patients(),
+        profile_data=profile_data,
+        has_output=has_output,
         **kwargs,
     )
 

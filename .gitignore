@@ -25,3 +25,5 @@ env/
 
 # Generated slices
 slices/
+
+temp_love_canvas/love-canvas-ui/

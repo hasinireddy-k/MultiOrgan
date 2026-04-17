@@ -1,12 +1,17 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>3D Result</title>
-</head>
-<body>
-    <h2>3D Organ Reconstruction</h2>
-    {{ graph_html|safe }}
-    <br><br>
-    <a href="/">Back</a>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} | 3D Result{% endblock %}
+{% block body_class %}result-shell{% endblock %}
+
+{% block content %}
+<div class="result-card">
+    <div class="result-head">
+        <div>
+            <h1>3D Organ Reconstruction</h1>
+            <p class="muted">Review the full reconstruction visual and return to the workspace to continue analysis.</p>
+        </div>
+        <a class="btn subtle" href="/">Back</a>
+    </div>
+    <div class="result-viewer">{{ graph_html|safe }}</div>
+</div>
+{% endblock %}
