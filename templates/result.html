@@ -5,13 +5,8 @@
 
 {% block content %}
 <div class="result-card">
-    <div class="result-head">
-        <div>
-            <h1>3D Organ Reconstruction</h1>
-            <p class="muted">Review the full reconstruction visual and return to the workspace to continue analysis.</p>
-        </div>
-        <a class="btn subtle" href="/">Back</a>
-    </div>
-    <div class="result-viewer">{{ graph_html|safe }}</div>
+    <h1>3D Organ Reconstruction</h1>
+    {{ graph_html|safe }}
+    <a href="/">Back</a>
 </div>
 {% endblock %}

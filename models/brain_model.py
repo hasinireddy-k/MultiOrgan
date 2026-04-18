@@ -46,6 +46,10 @@ def _preprocess_gray(img):
     clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
     img = clahe.apply(img)
 
+    # Additional normalization for robustness
+    img = cv2.equalizeHist(img)  # Global histogram equalization
+    img = cv2.GaussianBlur(img, (3, 3), 0)  # Slight denoising
+
     img = img.astype(np.float32) / 255.0
     return img
 
@@ -55,6 +59,8 @@ def _tta_predict(model, gray_img):
         gray_img,
         np.fliplr(gray_img),
         np.flipud(gray_img),
+        np.rot90(gray_img, k=1),  # 90 degree rotation
+        np.rot90(gray_img, k=3),  # 270 degree rotation
     ]
     batch = np.stack(variants, axis=0).reshape(len(variants), IMG_SIZE, IMG_SIZE, 1)
     preds = model.predict(batch, verbose=0).reshape(-1)
@@ -79,9 +85,11 @@ def _predict_multislice(folder_path, model):
     if not slice_scores:
         raise ValueError("Unable to read uploaded brain image.")
 
-    # Robust aggregation: blend median and high-risk quantile across slices.
+    # Robust aggregation: use max instead of median to be more sensitive to tumor regions
     scores = np.array(slice_scores, dtype=np.float32)
-    return float(0.6 * np.median(scores) + 0.4 * np.percentile(scores, 80))
+    # Use max of top 3 scores to detect any tumor regions
+    top_scores = np.sort(scores)[-3:]  # Get top 3 scores
+    return float(np.mean(top_scores))  # Average of top 3 for stability
 
 
 def _heuristic_prediction(folder_path):
@@ -89,10 +97,10 @@ def _heuristic_prediction(folder_path):
     brain_mask, tumor_mask = segment_brain_and_tumor(volume)
     tumor_percent = compute_tumor_percentage(brain_mask, tumor_mask)
 
-    if tumor_percent >= 1.0:
-        confidence = min(99.0, 55.0 + tumor_percent * 4.2)
+    if tumor_percent >= 0.5:  # Reduced from 1.0% to detect smaller tumors
+        confidence = min(99.0, 60.0 + tumor_percent * 3.0)  # Adjusted confidence calculation
         return "Tumor Detected", confidence, "Segmentation Heuristic"
-    confidence = max(55.0, 96.0 - (tumor_percent * 30.0))
+    confidence = max(50.0, 95.0 - (tumor_percent * 20.0))  # Adjusted for smaller tumors
     return "No Tumor", confidence, "Segmentation Heuristic"
 
 
@@ -107,9 +115,17 @@ def predict_brain_tumor(folder_path):
     volume = load_brain_volume(folder_path)
     brain_mask, tumor_mask = segment_brain_and_tumor(volume)
     tumor_percent = compute_tumor_percentage(brain_mask, tumor_mask)
-    burden_prior = np.clip(tumor_percent / 6.0, 0.0, 1.0)
-    final_score = float(0.85 * prediction + 0.15 * burden_prior)
+    
+    # More sensitive burden prior - tumors are serious, avoid false negatives
+    burden_prior = np.clip(tumor_percent / 3.0, 0.0, 1.0)  # Lower divisor for higher sensitivity
+    
+    # If segmentation shows significant tumor, heavily weight it
+    if tumor_percent >= 2.0:
+        final_score = float(0.3 * prediction + 0.7 * burden_prior)  # Favor segmentation
+    else:
+        final_score = float(0.7 * prediction + 0.3 * burden_prior)  # Favor CNN for small detections
 
-    if final_score > 0.5:
+    # Lower threshold to reduce false negatives
+    if final_score > 0.35:  # Reduced from 0.5
         return "Tumor Detected", final_score * 100, "Pretrained CNN + TTA + Multi-slice"
     return "No Tumor", (1 - final_score) * 100, "Pretrained CNN + TTA + Multi-slice"

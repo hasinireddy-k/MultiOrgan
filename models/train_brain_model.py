@@ -1,15 +1,16 @@
 import os
 import numpy as np
 import tensorflow as tf
+import cv2
 
 from sklearn.model_selection import train_test_split
 from sklearn.utils.class_weight import compute_class_weight
 from tensorflow.keras import layers, callbacks, models
 
-IMG_SIZE = 224
+IMG_SIZE = 128  # Match prediction size
 BATCH_SIZE = 16
-EPOCHS_HEAD = 8
-EPOCHS_FINETUNE = 10
+EPOCHS_HEAD = 12  # Increased epochs
+EPOCHS_FINETUNE = 15
 SEED = 42
 
 DATA_ROOT = os.path.join("datasets", "brain", "data")
@@ -54,6 +55,10 @@ def parse_image(path, label):
     image = tf.io.read_file(path)
     image = tf.image.decode_image(image, channels=3, expand_animations=False)
     image = tf.image.resize(image, (IMG_SIZE, IMG_SIZE))
+    # Convert to grayscale like in prediction
+    image = tf.image.rgb_to_grayscale(image)
+    # Apply CLAHE-like enhancement
+    image = tf.image.adjust_contrast(image, contrast_factor=1.2)
     image = tf.cast(image, tf.float32) / 255.0
     return image, tf.cast(label, tf.float32)
 
@@ -67,10 +72,11 @@ def make_loader(paths, labels, training):
     if training:
         augmenter = tf.keras.Sequential(
             [
-                layers.RandomFlip("horizontal"),
-                layers.RandomRotation(0.08),
-                layers.RandomZoom(0.1),
-                layers.RandomContrast(0.1),
+                layers.RandomFlip("horizontal_and_vertical"),
+                layers.RandomRotation(0.1),
+                layers.RandomZoom(0.15),
+                layers.RandomContrast(0.15),
+                layers.GaussianNoise(0.01),  # Add noise for robustness
             ]
         )
         ds = ds.map(lambda x, y: (augmenter(x, training=True), y), num_parallel_calls=tf.data.AUTOTUNE)
@@ -81,21 +87,23 @@ def make_loader(paths, labels, training):
 def build_model():
     base = tf.keras.applications.EfficientNetB0(
         include_top=False,
-        weights="imagenet",
-        input_shape=(IMG_SIZE, IMG_SIZE, 3),
+        weights=None,  # No pretrained weights for grayscale
+        input_shape=(IMG_SIZE, IMG_SIZE, 1),
     )
     base.trainable = False
 
-    inputs = layers.Input(shape=(IMG_SIZE, IMG_SIZE, 3))
+    inputs = layers.Input(shape=(IMG_SIZE, IMG_SIZE, 1))
     x = base(inputs, training=False)
     x = layers.GlobalAveragePooling2D()(x)
-    x = layers.Dropout(0.35)(x)
+    x = layers.Dropout(0.4)(x)  # Increased dropout
+    x = layers.Dense(64, activation='relu')(x)  # Add intermediate layer
+    x = layers.Dropout(0.2)(x)
     outputs = layers.Dense(1, activation="sigmoid")(x)
     model = models.Model(inputs, outputs)
     model.compile(
         optimizer=tf.keras.optimizers.Adam(1e-3),
         loss="binary_crossentropy",
-        metrics=["accuracy", tf.keras.metrics.AUC(name="auc")],
+        metrics=["accuracy", tf.keras.metrics.AUC(name="auc"), tf.keras.metrics.Precision(name="precision"), tf.keras.metrics.Recall(name="recall")],
     )
     return model, base
 
@@ -118,8 +126,9 @@ def main():
     model, base = build_model()
 
     cbs = [
-        callbacks.EarlyStopping(monitor="val_auc", mode="max", patience=4, restore_best_weights=True),
-        callbacks.ReduceLROnPlateau(monitor="val_auc", mode="max", factor=0.4, patience=2, min_lr=1e-6),
+        callbacks.EarlyStopping(monitor="val_auc", mode="max", patience=5, restore_best_weights=True),
+        callbacks.ReduceLROnPlateau(monitor="val_auc", mode="max", factor=0.5, patience=3, min_lr=1e-6),
+        callbacks.ModelCheckpoint(OUTPUT_MODEL, monitor="val_auc", mode="max", save_best_only=True),
     ]
 
     model.fit(

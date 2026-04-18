@@ -18,7 +18,7 @@ def progression_heart(folder_t1, folder_t2):
     fig, metrics = compare_progression(folder_t1, folder_t2)
     return {
         "heart_progression_graph_html": fig.to_html(full_html=False),
-        "heart_progression_disease_type": "Cardiac Lesion Progression",
+        "heart_progression_disease_type": "Cardiac Tumor / Lesion",
         "heart_progression_model_method": PROGRESSION_MODEL_STACK,
         "heart_t1_burden": round(metrics["t1_burden"], 2),
         "heart_t2_burden": round(metrics["t2_burden"], 2),
@@ -46,7 +46,7 @@ def progression_brain(folder_t1, folder_t2, interval_value, interval_unit):
 
     return {
         "brain_progression_graph_html": fig.to_html(full_html=False),
-        "brain_progression_disease_type": "Brain Tumor Progression",
+        "brain_progression_disease_type": "Brain Tumor",
         "brain_progression_model_method": PROGRESSION_MODEL_STACK,
         "brain_t1_burden": round(metrics["t1_burden"], 2),
         "brain_t2_burden": round(metrics["t2_burden"], 2),
@@ -66,7 +66,7 @@ def progression_lung(folder_t1, folder_t2):
     fig, metrics = compare_lung_progression(folder_t1, folder_t2)
     return {
         "lung_progression_graph_html": fig.to_html(full_html=False),
-        "lung_progression_disease_type": "Pulmonary Abnormality Progression",
+        "lung_progression_disease_type": "Pulmonary Nodule / Lung Lesion",
         "lung_progression_model_method": PROGRESSION_MODEL_STACK,
         "lung_t1_risk": round(metrics["t1_burden"], 2),
         "lung_t2_risk": round(metrics["t2_burden"], 2),
@@ -84,7 +84,7 @@ def progression_liver(folder_t1, folder_t2):
     fig, metrics = compare_liver_progression(folder_t1, folder_t2)
     return {
         "liver_progression_graph_html": fig.to_html(full_html=False),
-        "liver_progression_disease_type": "Hepatic Lesion Progression",
+        "liver_progression_disease_type": "Hepatic Lesion / Liver Tumor",
         "liver_progression_model_method": PROGRESSION_MODEL_STACK,
         "liver_t1_risk": round(metrics["t1_burden"], 2),
         "liver_t2_risk": round(metrics["t2_burden"], 2),

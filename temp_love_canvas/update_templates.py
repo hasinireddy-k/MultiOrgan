@@ -162,6 +162,7 @@ dashboard = '''{% extends "base.html" %}
             <div class="history-item">
                 <div><b>Disease Type:</b> {{ heart_progression_disease_type }}</div>
                 <div><b>Severity / Risk:</b> {{ heart_progression_severity }}</div>
+                <div><b>Growth:</b> {{ heart_absolute_growth }}</div>
                 <div><b>Growth %:</b> {{ heart_relative_growth }} %</div>
             </div>
         </div>
@@ -172,6 +173,7 @@ dashboard = '''{% extends "base.html" %}
             <div class="history-item">
                 <div><b>Disease Type:</b> {{ brain_progression_disease_type }}</div>
                 <div><b>Severity / Risk:</b> {{ brain_progression_severity }}</div>
+                <div><b>Growth:</b> {{ brain_absolute_growth }}</div>
                 <div><b>Growth %:</b> {{ brain_relative_growth }} %</div>
             </div>
         </div>
@@ -182,6 +184,7 @@ dashboard = '''{% extends "base.html" %}
             <div class="history-item">
                 <div><b>Disease Type:</b> {{ lung_progression_disease_type }}</div>
                 <div><b>Severity / Risk:</b> {{ lung_progression_severity }}</div>
+                <div><b>Growth:</b> {{ lung_absolute_growth }}</div>
                 <div><b>Growth %:</b> {{ lung_relative_growth }} %</div>
             </div>
         </div>
@@ -192,6 +195,7 @@ dashboard = '''{% extends "base.html" %}
             <div class="history-item">
                 <div><b>Disease Type:</b> {{ liver_progression_disease_type }}</div>
                 <div><b>Severity / Risk:</b> {{ liver_progression_severity }}</div>
+                <div><b>Growth:</b> {{ liver_absolute_growth }}</div>
                 <div><b>Growth %:</b> {{ liver_relative_growth }} %</div>
             </div>
         </div>

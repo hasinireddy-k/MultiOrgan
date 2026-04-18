@@ -15,7 +15,7 @@
     <div class="box top">
         <div class="hero">
             <h1>Case Intelligence Profile</h1>
-            <p>Doctor-centric intelligence showing your study volume, patient distribution, and outcomes across organs.</p>
+            <p>Doctor-centric case intelligence showing your previous studies, patient-type distribution, and recovery outcomes.</p>
         </div>
         <div class="doc">
             <h3>Doctor Profile</h3>
@@ -23,20 +23,20 @@
             <p><b>User:</b> {{ doctor_profile.username }}</p>
             <p><b>Staff ID:</b> {{ doctor_profile.staff_id }}</p>
             <p><b>Hospital:</b> {{ doctor_profile.hospital }}</p>
-            <form action="/doctor/logout" method="post" class="logout-form">
+            <form action="/doctor/logout" method="post" style="margin-top:8px;">
                 <button class="btn" type="submit">Logout</button>
             </form>
         </div>
     </div>
 
-    <div class="cards profile-cards">
+    <div class="box cards">
         <div class="card"><h4>Total Cases</h4><div class="value">{{ profile_data.total_cases }}</div></div>
         <div class="card"><h4>Total Patients</h4><div class="value">{{ profile_data.total_patients }}</div></div>
         <div class="card"><h4>Recovering</h4><div class="value">{{ profile_data.recovering_patients|length }}</div></div>
         <div class="card"><h4>Recovered</h4><div class="value">{{ profile_data.recovered_patients|length }}</div></div>
     </div>
 
-    <div class="grid profile-grid">
+    <div class="grid">
         <div class="box panel">
             <h2>Patient Type Count</h2>
             <div class="tags">
@@ -64,7 +64,7 @@
         </div>
     </div>
 
-    <div class="grid profile-grid">
+    <div class="grid">
         <div class="box panel">
             <h2>Recovered Patients</h2>
             <div class="list">

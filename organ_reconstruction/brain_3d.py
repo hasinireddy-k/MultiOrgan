@@ -6,7 +6,7 @@ from skimage import measure
 import plotly.graph_objects as go
 
 VALID_EXTENSIONS = (".png", ".jpg", ".jpeg")
-MIN_TUMOR_CLUSTER_SIZE = 120
+MIN_TUMOR_CLUSTER_SIZE = 50  # Reduced from 120 to detect smaller tumors
 
 
 def load_brain_volume(slice_folder):
@@ -36,7 +36,7 @@ def segment_brain_and_tumor(volume):
     brain_mask = binary_opening(brain_mask, iterations=1)
     brain_mask = binary_fill_holes(brain_mask)
 
-    tumor_threshold = np.percentile(volume[brain_mask], 97.9) if np.any(brain_mask) else 0.0
+    tumor_threshold = np.percentile(volume[brain_mask], 95.0) if np.any(brain_mask) else 0.0  # Reduced from 97.9%
     raw_tumor = (volume > tumor_threshold) & brain_mask
     raw_tumor = binary_opening(raw_tumor, iterations=1)
     raw_tumor = binary_closing(raw_tumor, iterations=1)
