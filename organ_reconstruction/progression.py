@@ -40,6 +40,16 @@ def _match_depth(mask1, mask2):
     return mask1[:d], mask2[:d]
 
 
+def _match_shape(arr1, arr2):
+    depth = min(arr1.shape[0], arr2.shape[0])
+    height = min(arr1.shape[1], arr2.shape[1])
+    width = min(arr1.shape[2], arr2.shape[2])
+    return (
+        arr1[:depth, :height, :width],
+        arr2[:depth, :height, :width],
+    )
+
+
 def _safe_mesh(fig, mask, color, opacity, name):
     if not np.any(mask):
         return
@@ -60,11 +70,12 @@ def _safe_mesh(fig, mask, color, opacity, name):
 def compare_progression(folder1, folder2):
     vol1 = _load_volume(folder1)
     vol2 = _load_volume(folder2)
+    vol1, vol2 = _match_shape(vol1, vol2)
 
     organ1, lesion1 = _segment(vol1)
     organ2, lesion2 = _segment(vol2)
-    organ1, organ2 = _match_depth(organ1, organ2)
-    lesion1, lesion2 = _match_depth(lesion1, lesion2)
+    organ1, organ2 = _match_shape(organ1, organ2)
+    lesion1, lesion2 = _match_shape(lesion1, lesion2)
 
     growth = lesion2 & (~lesion1)
     regression = lesion1 & (~lesion2)

@@ -19,6 +19,18 @@ def risk_band(score):
     return "Low Risk"
 
 
+def _result_highlight(disease_name, growth_percentage, severity, confidence=None):
+    label = f"{disease_name} | Growth {round(float(growth_percentage), 2)}%"
+    if confidence is not None:
+        label = f"{label} | Confidence {round(float(confidence), 2)}%"
+    return {
+        "headline": label,
+        "disease_name": disease_name,
+        "growth_percentage": round(float(growth_percentage), 2),
+        "severity": severity,
+    }
+
+
 def _heart_disease_label(burden_percent):
     if burden_percent >= 1.0:
         return "Cardiac Tumor / Lesion"
@@ -59,7 +71,9 @@ def analyze_heart(folder):
         "heart_growth_percentage": round(tumor_percentage, 2),
         "heart_lesion_centroid": lesion_centroid,
         "heart_model_method": ANALYSIS_MODEL_STACK,
+        "heart_model_version": flow_meta["model_version"],
         "heart_pipeline_flow": flow_meta["flow_text"],
+        "heart_result_highlight": _result_highlight(_heart_disease_label(tumor_percentage), tumor_percentage, severity),
     }
 
 
@@ -82,12 +96,14 @@ def analyze_brain(folder):
         "brain_prediction": prediction_label,
         "brain_confidence": round(confidence_percent, 2),
         "brain_model_method": ANALYSIS_MODEL_STACK,
+        "brain_model_version": flow_meta["model_version"],
         "brain_tumor_burden": round(tumor_burden, 2),
         "brain_tumor_centroid": tumor_centroid,
         "brain_risk_score": round(brain_risk_score, 2),
         "brain_severity": risk_band(brain_risk_score),
         "brain_growth_percentage": round(tumor_burden, 2),
         "brain_pipeline_flow": flow_meta["flow_text"],
+        "brain_result_highlight": _result_highlight(_brain_disease_label(prediction_label), tumor_burden, risk_band(brain_risk_score), confidence_percent),
     }
 
 
@@ -103,11 +119,13 @@ def analyze_lung(folder):
         "lung_prediction": prediction,
         "lung_confidence": round(confidence, 2),
         "lung_model_method": ANALYSIS_MODEL_STACK,
+        "lung_model_version": flow_meta["model_version"],
         "lung_risk_score": round(risk_score, 2),
         "lung_severity": severity,
         "lung_growth_percentage": round(lesion_burden, 2),
         "lung_lesion_centroid": lesion_centroid,
         "lung_pipeline_flow": flow_meta["flow_text"],
+        "lung_result_highlight": _result_highlight(disease_name, lesion_burden, severity, confidence),
     }
 
 
@@ -123,11 +141,13 @@ def analyze_liver(folder):
         "liver_prediction": prediction,
         "liver_confidence": round(confidence, 2),
         "liver_model_method": ANALYSIS_MODEL_STACK,
+        "liver_model_version": flow_meta["model_version"],
         "liver_risk_score": round(risk_score, 2),
         "liver_severity": severity,
         "liver_growth_percentage": round(lesion_burden, 2),
         "liver_lesion_centroid": lesion_centroid,
         "liver_pipeline_flow": flow_meta["flow_text"],
+        "liver_result_highlight": _result_highlight(disease_name, lesion_burden, severity, confidence),
     }
 
 

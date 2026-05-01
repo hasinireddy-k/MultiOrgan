@@ -13,14 +13,25 @@ def _match_depth(mask1, mask2):
     return mask1[:depth], mask2[:depth]
 
 
+def _match_shape(arr1, arr2):
+    depth = min(arr1.shape[0], arr2.shape[0])
+    height = min(arr1.shape[1], arr2.shape[1])
+    width = min(arr1.shape[2], arr2.shape[2])
+    return (
+        arr1[:depth, :height, :width],
+        arr2[:depth, :height, :width],
+    )
+
+
 def compare_brain_progression(folder_t1, folder_t2):
     vol1 = load_brain_volume(folder_t1)
     vol2 = load_brain_volume(folder_t2)
+    vol1, vol2 = _match_shape(vol1, vol2)
 
     brain1, tumor1 = segment_brain_and_tumor(vol1)
     brain2, tumor2 = segment_brain_and_tumor(vol2)
-    brain1, brain2 = _match_depth(brain1, brain2)
-    tumor1, tumor2 = _match_depth(tumor1, tumor2)
+    brain1, brain2 = _match_shape(brain1, brain2)
+    tumor1, tumor2 = _match_shape(tumor1, tumor2)
 
     growth_mask = tumor2 & (~tumor1)
     regression_mask = tumor1 & (~tumor2)

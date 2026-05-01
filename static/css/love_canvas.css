@@ -304,9 +304,9 @@ body.login-shell {
 }
 
 body.dashboard-shell {
-    background: radial-gradient(circle at 18% 10%, rgba(78, 142, 255, 0.14), transparent 40%),
-                radial-gradient(circle at 82% 8%, rgba(67, 168, 255, 0.12), transparent 36%),
-                linear-gradient(180deg, #f7fbff 0%, #eef7ff 55%, #fefefe 100%);
+    background: radial-gradient(circle at 12% 18%, rgba(52, 134, 255, 0.18), transparent 30%),
+                radial-gradient(circle at 90% 10%, rgba(13, 79, 178, 0.28), transparent 30%),
+                linear-gradient(160deg, #070d19 0%, #0e1930 44%, #102445 100%);
 }
 
 body.profile-shell,
@@ -314,6 +314,12 @@ body.result-shell {
     background: radial-gradient(circle at 22% 12%, rgba(70, 150, 255, 0.16), transparent 42%),
                 radial-gradient(circle at 82% 14%, rgba(128, 204, 255, 0.14), transparent 36%),
                 linear-gradient(180deg, #f7fbff 0%, #eef7ff 48%, #fdfcff 100%);
+}
+
+body.profile-shell {
+    background: radial-gradient(circle at 12% 18%, rgba(52, 134, 255, 0.18), transparent 30%),
+                radial-gradient(circle at 90% 10%, rgba(13, 79, 178, 0.28), transparent 30%),
+                linear-gradient(160deg, #070d19 0%, #0e1930 44%, #102445 100%);
 }
 
 .nav {
@@ -1253,4 +1259,758 @@ body.login-shell .scan-bg::before {
     .profile-icon,
     .home { top: 10px; right: 10px; width: 40px; height: 40px; font-size: .88rem; }
     .nav { padding: 12px; }
+}
+
+/* Dashboard arrangement overrides */
+.summary-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.diagnosis-banner {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+}
+
+.diagnosis-tile,
+.model-version-box {
+    display: grid;
+    gap: 6px;
+    padding: 18px 20px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(222, 240, 255, 0.96), rgba(247, 251, 255, 0.96));
+    border: 1px solid rgba(160, 203, 242, 0.82);
+    box-shadow: var(--soft-shadow);
+}
+
+.diagnosis-tile strong,
+.model-version-box strong {
+    color: #123154;
+    font-size: 1.08rem;
+}
+
+.summary-card {
+    display: grid;
+    gap: 6px;
+    padding: 18px 20px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(186, 214, 241, 0.78);
+    box-shadow: var(--soft-shadow);
+}
+
+.summary-label {
+    color: #6d86a5;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.summary-card strong {
+    font-size: 1.15rem;
+    color: #143154;
+}
+
+.summary-card small,
+.section-copy {
+    color: #6d86a5;
+}
+
+.section-copy {
+    margin: 0 0 16px;
+    line-height: 1.7;
+}
+
+.viewer-shell {
+    display: grid;
+    grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.viewer-shell .viewer-tools {
+    position: sticky;
+    top: 88px;
+    margin-bottom: 0;
+}
+
+.viewer-shell .viz-toolbar,
+.viewer-shell .viz-stage {
+    grid-column: 2;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+}
+
+.workspace-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.workspace-grid-bottom {
+    margin-top: 18px;
+}
+
+.workspace-grid .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.resources {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.history-item {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(228, 234, 244, 0.9);
+    border-radius: 12px;
+    padding: 14px;
+    color: #314760;
+    line-height: 1.7;
+}
+
+@media (max-width: 1040px) {
+    .summary-strip,
+    .viewer-shell,
+    .workspace-grid,
+    .resources {
+        grid-template-columns: 1fr;
+    }
+
+    .viewer-shell .viz-toolbar,
+    .viewer-shell .viz-stage {
+        grid-column: auto;
+    }
+
+    .viewer-shell .viewer-tools {
+        position: static;
+    }
+}
+
+@media (max-width: 760px) {
+    .summary-strip,
+    .summary-grid,
+    .workspace-grid,
+    .resources,
+    .workspace-grid .cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Home page arrangement */
+.home-shell {
+    width: min(1180px, 100%);
+    display: grid;
+    gap: 20px;
+}
+
+.home-grid-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 410px);
+    gap: 20px;
+    align-items: stretch;
+}
+
+.home-hero {
+    grid-template-columns: minmax(0, 1.08fr) minmax(280px, 0.92fr);
+    align-items: stretch;
+    gap: 24px;
+    padding: 28px;
+    margin: 0;
+}
+
+.home-copy,
+.home-visual,
+.home-stat-grid,
+.home-grid,
+.home-feature-panel {
+    display: grid;
+    gap: 16px;
+}
+
+.home-copy {
+    align-content: center;
+}
+
+.home-copy h1 {
+    margin: 0;
+    font-size: clamp(2.4rem, 4.5vw, 4rem);
+    line-height: 1.02;
+    color: #ffffff;
+}
+
+.home-copy p {
+    margin: 0;
+    max-width: 620px;
+    color: rgba(237, 244, 255, 0.84);
+    line-height: 1.8;
+}
+
+.home-badges {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.home-visual {
+    align-content: center;
+    justify-items: stretch;
+}
+
+.home-stat-grid {
+    grid-template-columns: 1fr 1fr;
+}
+
+.home-stat,
+.feature-tile,
+.hero-note {
+    display: grid;
+    gap: 6px;
+    padding: 18px 20px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(176, 216, 255, 0.16);
+}
+
+.home-stat strong,
+.feature-tile strong,
+.hero-note strong {
+    color: #ffffff;
+    font-size: 1.05rem;
+}
+
+.home-stat small,
+.feature-tile small,
+.hero-note small {
+    color: rgba(225, 236, 255, 0.76);
+    line-height: 1.6;
+}
+
+.home-grid {
+    grid-template-columns: 1fr;
+    align-items: start;
+}
+
+.home-feature-panel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.home-auth-panel {
+    margin-left: 0;
+    align-self: start;
+    margin-top: 0;
+    min-height: 100%;
+    position: relative;
+    z-index: 2;
+}
+
+/* Dashboard arrangement */
+.dashboard-wrap {
+    place-items: stretch;
+    align-content: start;
+    padding-top: 6px;
+}
+
+.dashboard-hero {
+    align-items: stretch;
+    margin-bottom: 2px;
+}
+
+.dashboard-hero-side {
+    display: grid;
+    gap: 14px;
+}
+
+.hero-note {
+    background: rgba(255, 255, 255, 0.84);
+    border: 1px solid rgba(186, 214, 241, 0.8);
+}
+
+.hero-note strong {
+    color: #143154;
+}
+
+.hero-note small {
+    color: #6d86a5;
+}
+
+.workspace-grid-top {
+    margin-top: 6px;
+    align-items: start;
+}
+
+.workflow-panel {
+    align-self: stretch;
+}
+
+.workflow-list {
+    display: grid;
+    gap: 12px;
+}
+
+.workflow-item {
+    display: grid;
+    gap: 6px;
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(248, 251, 255, 0.96), rgba(236, 245, 255, 0.92));
+    border: 1px solid rgba(197, 222, 248, 0.9);
+}
+
+.workflow-item strong {
+    color: #123154;
+}
+
+.workflow-item small {
+    color: #6d86a5;
+    line-height: 1.6;
+}
+
+.results-zone {
+    display: grid;
+    gap: 18px;
+    align-items: start;
+}
+
+.learning-full {
+    margin-top: 6px;
+}
+
+@media (max-width: 1040px) {
+    .home-grid-main,
+    .home-hero,
+    .home-grid,
+    .home-feature-panel,
+    .home-stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .home-auth-panel {
+        margin-top: 0;
+    }
+}
+
+@media (max-width: 760px) {
+    .home-hero {
+        padding: 18px;
+    }
+
+    .home-shell,
+    .home-grid,
+    .home-feature-panel,
+    .home-stat-grid,
+    .dashboard-hero-side {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Final readability pass: keep ordering, make text dark and clear */
+body,
+.panel,
+.viewer,
+.resource,
+.resource-box,
+.learning,
+.card,
+.summary-card,
+.diagnosis-tile,
+.model-version-box,
+.history-item,
+.workflow-item,
+.feature-tile,
+.home-stat,
+.hero-note,
+.login-panel,
+.home-hero,
+.gateway {
+    color: #111111;
+}
+
+.home-hero,
+.home-feature-panel,
+.login-panel,
+.feature-tile,
+.home-stat {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: rgba(190, 213, 236, 0.9);
+}
+
+.home-copy h1,
+.gateway h1,
+.hero h1,
+.panel h2,
+.resource-box h3,
+.learning h2,
+.login-shell .panel-head h2,
+.summary-card strong,
+.diagnosis-tile strong,
+.model-version-box strong,
+.workflow-item strong,
+.feature-tile strong,
+.home-stat strong,
+.hero-note strong,
+.brand {
+    color: #111111;
+    -webkit-text-fill-color: initial;
+}
+
+.home-copy p,
+.gateway p,
+.hero p,
+.section-copy,
+.muted,
+.summary-card small,
+.diagnosis-tile small,
+.model-version-box small,
+.feature-tile small,
+.home-stat small,
+.hero-note small,
+.workflow-item small,
+.resource small,
+.history-item,
+.info-note {
+    color: #2b2b2b;
+}
+
+.summary-label,
+label,
+.card h3,
+.resource a,
+.pill,
+.tag {
+    color: #1f1f1f;
+}
+
+.home-copy .tag,
+.home-badges .tag,
+.home-copy .info-note,
+.home-copy .info-note strong {
+    color: #111111;
+}
+
+.tag,
+.pill {
+    background: #f5f9ff;
+    border-color: rgba(184, 210, 236, 0.95);
+}
+
+.login-shell .login-panel {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(191, 214, 236, 0.95);
+}
+
+.login-shell .muted,
+.login-shell label,
+.login-shell input,
+.login-shell select,
+.login-shell input::placeholder,
+.login-shell .auth-btn {
+    color: #111111;
+}
+
+.login-shell input,
+.login-shell select {
+    background: #ffffff;
+    border: 1px solid rgba(180, 205, 231, 0.95);
+    box-shadow: none;
+}
+
+.login-shell .auth-switch {
+    background: #eef5ff;
+    border-color: rgba(184, 209, 235, 0.95);
+}
+
+.login-shell .auth-btn.active {
+    background: linear-gradient(120deg, rgba(46, 168, 255, 0.22), rgba(31, 109, 228, 0.2));
+    color: #111111;
+    box-shadow: none;
+}
+
+.dashboard-hero,
+.nav,
+.summary-strip,
+.results-zone,
+.workspace-grid,
+.learning-full {
+    width: 100%;
+}
+
+.dashboard-wrap {
+    gap: 20px;
+}
+
+.results-zone {
+    order: 4;
+}
+
+/* Dark dashboard theme to match login page */
+body.dashboard-shell .nav,
+body.dashboard-shell .panel,
+body.dashboard-shell .viewer,
+body.dashboard-shell .resource-box,
+body.dashboard-shell .learning,
+body.dashboard-shell .summary-card,
+body.dashboard-shell .diagnosis-tile,
+body.dashboard-shell .model-version-box,
+body.dashboard-shell .hero-note,
+body.dashboard-shell .workflow-item,
+body.dashboard-shell .history-item,
+body.dashboard-shell .card {
+    background: rgba(12, 24, 56, 0.88);
+    border: 1px solid rgba(163, 219, 255, 0.16);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+}
+
+body.dashboard-shell,
+body.dashboard-shell .panel,
+body.dashboard-shell .viewer,
+body.dashboard-shell .resource,
+body.dashboard-shell .resource-box,
+body.dashboard-shell .learning,
+body.dashboard-shell .card,
+body.dashboard-shell .summary-card,
+body.dashboard-shell .diagnosis-tile,
+body.dashboard-shell .model-version-box,
+body.dashboard-shell .history-item,
+body.dashboard-shell .workflow-item,
+body.dashboard-shell .hero-note,
+body.dashboard-shell .pill,
+body.dashboard-shell .tag {
+    color: #eef4ff;
+}
+
+body.dashboard-shell .hero h1,
+body.dashboard-shell .panel h2,
+body.dashboard-shell .resource-box h3,
+body.dashboard-shell .learning h2,
+body.dashboard-shell .summary-card strong,
+body.dashboard-shell .diagnosis-tile strong,
+body.dashboard-shell .model-version-box strong,
+body.dashboard-shell .workflow-item strong,
+body.dashboard-shell .hero-note strong,
+body.dashboard-shell .brand,
+body.dashboard-shell .card h3,
+body.dashboard-shell label {
+    color: #eef4ff;
+}
+
+body.dashboard-shell .hero p,
+body.dashboard-shell .section-copy,
+body.dashboard-shell .summary-card small,
+body.dashboard-shell .diagnosis-tile small,
+body.dashboard-shell .model-version-box small,
+body.dashboard-shell .workflow-item small,
+body.dashboard-shell .hero-note small,
+body.dashboard-shell .history-item,
+body.dashboard-shell .resource,
+body.dashboard-shell .resource small,
+body.dashboard-shell .summary-label {
+    color: rgba(220, 233, 255, 0.8);
+}
+
+body.dashboard-shell .pill,
+body.dashboard-shell .tag,
+body.dashboard-shell .workflow-item,
+body.dashboard-shell .hero-note,
+body.dashboard-shell .history-item {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(163, 219, 255, 0.18);
+}
+
+body.dashboard-shell input,
+body.dashboard-shell select {
+    background: rgba(255, 255, 255, 0.08);
+    color: #eef4ff;
+    border: 1px solid rgba(152, 198, 232, 0.35);
+}
+
+body.dashboard-shell select option,
+body.login-shell select option,
+select option {
+    color: #111111;
+    background: #ffffff;
+}
+
+body.dashboard-shell input::placeholder {
+    color: rgba(230, 241, 255, 0.55);
+}
+
+body.dashboard-shell .graph-block {
+    background: rgba(15, 28, 52, 0.85);
+    border: 1px solid rgba(163, 219, 255, 0.18);
+}
+
+.results-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.7fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.viewer-main {
+    margin-top: 0;
+}
+
+.results-sidebar,
+.summary-panel,
+.summary-stack {
+    display: grid;
+    gap: 16px;
+}
+
+.summary-panel {
+    position: sticky;
+    top: 88px;
+}
+
+.output-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.output-actions-grid-wide {
+    grid-template-columns: 1.2fr 1fr;
+}
+
+.output-actions-grid-vertical {
+    grid-template-columns: 1fr;
+}
+
+.action-card {
+    padding: 18px 20px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(190, 213, 236, 0.92);
+}
+
+.action-card .btn {
+    width: 100%;
+}
+
+.action-card label,
+.action-card,
+.action-card input,
+.action-card input::placeholder {
+    color: #111111;
+}
+
+.action-card input {
+    background: #ffffff;
+    border: 1px solid rgba(190, 213, 236, 0.92);
+}
+
+.email-card,
+.email-card label,
+.email-card input,
+.email-card input::placeholder {
+    color: #111111;
+}
+
+.email-card input {
+    background: #ffffff;
+    border: 1px solid rgba(190, 213, 236, 0.92);
+}
+
+@media (max-width: 1180px) {
+    .results-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-panel {
+        position: static;
+    }
+
+    .output-actions-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+body.dashboard-shell .learning .resource-box,
+body.dashboard-shell .learning .resource,
+body.dashboard-shell .learning .resource-box h3,
+body.dashboard-shell .learning .resource b,
+body.dashboard-shell .learning .resource small,
+body.dashboard-shell .learning .resource a,
+body.dashboard-shell .learning .section-copy,
+body.dashboard-shell .learning h2 {
+    color: #111111;
+}
+
+body.dashboard-shell .learning > h2,
+body.dashboard-shell .learning > .section-copy {
+    color: #eef4ff;
+}
+
+body.dashboard-shell .learning .resource-box,
+body.dashboard-shell .learning .resource,
+body.dashboard-shell .learning .resource-box h3,
+body.dashboard-shell .learning .resource b,
+body.dashboard-shell .learning .resource small,
+body.dashboard-shell .learning .resource a {
+    color: #111111;
+}
+
+body.dashboard-shell .learning .resource-box,
+body.dashboard-shell .learning .resource {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: rgba(190, 213, 236, 0.92);
+}
+
+/* Dark profile theme to match home/login pages */
+body.profile-shell .box,
+body.profile-shell .panel,
+body.profile-shell .doc,
+body.profile-shell .card,
+body.profile-shell .item,
+body.profile-shell .tag,
+body.profile-shell .top {
+    background: rgba(12, 24, 56, 0.88);
+    border: 1px solid rgba(163, 219, 255, 0.16);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+}
+
+body.profile-shell,
+body.profile-shell .box,
+body.profile-shell .panel,
+body.profile-shell .doc,
+body.profile-shell .card,
+body.profile-shell .item,
+body.profile-shell .tag,
+body.profile-shell .hero,
+body.profile-shell .home {
+    color: #eef4ff;
+}
+
+body.profile-shell .hero h1,
+body.profile-shell .doc h3,
+body.profile-shell .name,
+body.profile-shell .card h4,
+body.profile-shell .card .value,
+body.profile-shell .panel h2,
+body.profile-shell .item b {
+    color: #eef4ff;
+}
+
+body.profile-shell .hero p,
+body.profile-shell .doc p,
+body.profile-shell .muted,
+body.profile-shell .item,
+body.profile-shell .tag {
+    color: rgba(220, 233, 255, 0.82);
+}
+
+body.profile-shell .tag,
+body.profile-shell .item {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(163, 219, 255, 0.18);
 }

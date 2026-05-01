@@ -9,14 +9,25 @@ def _match_depth(mask1, mask2):
     return mask1[:depth], mask2[:depth]
 
 
+def _match_shape(arr1, arr2):
+    depth = min(arr1.shape[0], arr2.shape[0])
+    height = min(arr1.shape[1], arr2.shape[1])
+    width = min(arr1.shape[2], arr2.shape[2])
+    return (
+        arr1[:depth, :height, :width],
+        arr2[:depth, :height, :width],
+    )
+
+
 def compare_liver_progression(folder_t1, folder_t2):
     vol1 = _load_liver_volume(folder_t1)
     vol2 = _load_liver_volume(folder_t2)
+    vol1, vol2 = _match_shape(vol1, vol2)
 
     liver1, lesion1 = segment_liver_and_lesion(vol1)
     liver2, lesion2 = segment_liver_and_lesion(vol2)
-    liver1, liver2 = _match_depth(liver1, liver2)
-    lesion1, lesion2 = _match_depth(lesion1, lesion2)
+    liver1, liver2 = _match_shape(liver1, liver2)
+    lesion1, lesion2 = _match_shape(lesion1, lesion2)
 
     growth_mask = lesion2 & (~lesion1)
     regression_mask = lesion1 & (~lesion2)

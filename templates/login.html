@@ -10,89 +10,113 @@
     <div class="organ lungs"></div>
 
     <div class="wrap">
-        <div class="login-card card">
-            <section class="gateway hero">
-                <span class="tag">AI Diagnostic Platform</span>
-                <h1>Clinical Companion</h1>
-                <p>Secure physician gateway with intelligent scan intake, sign-in/register toggle, and medical-grade visual ambience.</p>
-                <div class="tags">
-                    <span class="tag">Radiology</span>
-                    <span class="tag">HIPAA-safe</span>
-                    <span class="tag">Doctor-first</span>
-                </div>
-                <div class="info-note">Demo: <strong>doctor</strong> / <strong>doctor123</strong></div>
-            </section>
-            <div class="brain-center">
-                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="brain-svg">
-                    <defs>
-                        <radialGradient id="brainGrad" cx="40%" cy="40%">
-                            <stop offset="0%" style="stop-color:#5fa8ff;stop-opacity:0.9" />
-                            <stop offset="100%" style="stop-color:#1f66f0;stop-opacity:0.3" />
-                        </radialGradient>
-                        <filter id="brainGlow">
-                            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
-                            <feMerge>
-                                <feMergeNode in="coloredBlur"/>
-                                <feMergeNode in="SourceGraphic"/>
-                            </feMerge>
-                        </filter>
-                    </defs>
-                    <!-- Brain outline -->
-                    <path d="M100,30 C60,30 40,60 40,100 C40,150 70,170 100,170 C130,170 160,150 160,100 C160,60 140,30 100,30 Z" fill="url(#brainGrad)" stroke="#4f9fff" stroke-width="1.5" filter="url(#brainGlow)" opacity="0.85"/>
-                    <!-- Brain folds -->
-                    <path d="M70,60 Q70,80 85,90" stroke="#2ea8ff" stroke-width="1.2" fill="none" opacity="0.6"/>
-                    <path d="M130,60 Q130,80 115,90" stroke="#2ea8ff" stroke-width="1.2" fill="none" opacity="0.6"/>
-                    <path d="M75,100 Q90,110 100,110" stroke="#2ea8ff" stroke-width="1" fill="none" opacity="0.5"/>
-                    <path d="M125,100 Q110,110 100,110" stroke="#2ea8ff" stroke-width="1" fill="none" opacity="0.5"/>
-                    <path d="M80,130 Q100,140 120,130" stroke="#2ea8ff" stroke-width="1.2" fill="none" opacity="0.6"/>
-                    <!-- Center highlight -->
-                    <circle cx="100" cy="100" r="8" fill="#4f9fff" opacity="0.4"/>
-                </svg>
+        <div class="home-shell">
+            <div class="home-grid-main">
+                <section class="home-hero card">
+                    <div class="home-copy">
+                        <span class="tag">AI Diagnostic Platform</span>
+                        <h1>Clinical Companion</h1>
+                        <p>Secure physician workspace for scan upload, disease screening, progression review, and 3D clinical visualization in one calm, structured interface.</p>
+                        <div class="home-badges">
+                            <span class="tag">Radiology</span>
+                            <span class="tag">HIPAA-safe</span>
+                            <span class="tag">Doctor-first</span>
+                        </div>
+                        <div class="info-note">Demo access: <strong>doctor</strong> / <strong>doctor123</strong></div>
+                    </div>
+                    <div class="home-visual">
+                        <div class="brain-center">
+                            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="brain-svg">
+                                <defs>
+                                    <radialGradient id="brainGrad" cx="40%" cy="40%">
+                                        <stop offset="0%" style="stop-color:#5fa8ff;stop-opacity:0.9" />
+                                        <stop offset="100%" style="stop-color:#1f66f0;stop-opacity:0.3" />
+                                    </radialGradient>
+                                    <filter id="brainGlow">
+                                        <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                                        <feMerge>
+                                            <feMergeNode in="coloredBlur"/>
+                                            <feMergeNode in="SourceGraphic"/>
+                                        </feMerge>
+                                    </filter>
+                                </defs>
+                                <path d="M100,30 C60,30 40,60 40,100 C40,150 70,170 100,170 C130,170 160,150 160,100 C160,60 140,30 100,30 Z" fill="url(#brainGrad)" stroke="#4f9fff" stroke-width="1.5" filter="url(#brainGlow)" opacity="0.85"/>
+                                <path d="M70,60 Q70,80 85,90" stroke="#2ea8ff" stroke-width="1.2" fill="none" opacity="0.6"/>
+                                <path d="M130,60 Q130,80 115,90" stroke="#2ea8ff" stroke-width="1.2" fill="none" opacity="0.6"/>
+                                <path d="M75,100 Q90,110 100,110" stroke="#2ea8ff" stroke-width="1" fill="none" opacity="0.5"/>
+                                <path d="M125,100 Q110,110 100,110" stroke="#2ea8ff" stroke-width="1" fill="none" opacity="0.5"/>
+                                <path d="M80,130 Q100,140 120,130" stroke="#2ea8ff" stroke-width="1.2" fill="none" opacity="0.6"/>
+                                <circle cx="100" cy="100" r="8" fill="#4f9fff" opacity="0.4"/>
+                            </svg>
+                        </div>
+                    </div>
+                </section>
+
+                <aside class="login-panel glass home-auth-panel">
+                    <div class="panel-head">
+                        <p class="muted">Doctor portal</p>
+                        <h2>Sign in</h2>
+                        <p class="muted">Use your credentials to open the scan workflows and diagnostic dashboard.</p>
+                    </div>
+                    <form class="form" action="/doctor/login" method="post">
+                        <input type="hidden" name="auth_mode" id="authMode" value="login">
+                        <div class="auth-switch">
+                            <button type="button" class="auth-btn active" data-mode="login">Sign In</button>
+                            <button type="button" class="auth-btn" data-mode="register">Register</button>
+                        </div>
+                        <div id="registerFields" class="extra-fields">
+                            <div>
+                                <label>Doctor Name</label>
+                                <input type="text" name="doctor_name" id="doctorName" placeholder="Dr. Jane Doe">
+                            </div>
+                            <div>
+                                <label>Staff ID</label>
+                                <input type="text" name="staff_id" id="staffId" placeholder="EMP-12345">
+                            </div>
+                            <div>
+                                <label>Hospital Name</label>
+                                <input type="text" name="hospital_name" id="hospitalName" placeholder="Saint Mary Medical">
+                            </div>
+                            <div>
+                                <label>Email</label>
+                                <input type="email" name="doctor_email" id="doctorEmail" placeholder="doctor@example.com">
+                            </div>
+                        </div>
+                        <div>
+                            <label>Username</label>
+                            <input type="text" name="username" placeholder="doctor" required>
+                        </div>
+                        <div>
+                            <label>Password</label>
+                            <input type="password" name="password" placeholder="Enter password" required>
+                        </div>
+                        <button class="btn" type="submit" id="submitBtn">Secure Login</button>
+                        {% if login_error is defined %}
+                            <div class="status error">{{ login_error }}</div>
+                        {% endif %}
+                    </form>
+                </aside>
             </div>
-            <aside class="login-panel glass">
-                <div class="panel-head">
-                    <p class="muted">Doctor portal</p>
-                    <h2>Sign in</h2>
-                    <p class="muted">Use your credentials to access scan workflows and patient analytics.</p>
-                </div>
-                <form class="form" action="/doctor/login" method="post">
-                    <input type="hidden" name="auth_mode" id="authMode" value="login">
-                    <div class="auth-switch">
-                        <button type="button" class="auth-btn active" data-mode="login">Sign In</button>
-                        <button type="button" class="auth-btn" data-mode="register">Register</button>
+
+            <div class="home-grid">
+                <section class="home-feature-panel">
+                    <div class="feature-tile">
+                        <span class="summary-label">1. Sign In</span>
+                        <strong>Access your doctor workspace</strong>
+                        <small>Secure login and registration flow for clinical staff.</small>
                     </div>
-                    <div id="registerFields" class="extra-fields">
-                        <div>
-                            <label>Doctor Name</label>
-                            <input type="text" name="doctor_name" id="doctorName" placeholder="Dr. Jane Doe">
-                        </div>
-                        <div>
-                            <label>Staff ID</label>
-                            <input type="text" name="staff_id" id="staffId" placeholder="EMP-12345">
-                        </div>
-                        <div>
-                            <label>Hospital Name</label>
-                            <input type="text" name="hospital_name" id="hospitalName" placeholder="Saint Mary Medical">
-                        </div>
-                        <div>
-                            <label>Email</label>
-                            <input type="email" name="doctor_email" id="doctorEmail" placeholder="doctor@example.com">
-                        </div>
+                    <div class="feature-tile">
+                        <span class="summary-label">2. Upload Scans</span>
+                        <strong>Run diagnosis and progression</strong>
+                        <small>Single-screen workflows for analysis, growth tracking, and visual review.</small>
                     </div>
-                    <div>
-                        <label>Username</label>
-                        <input type="text" name="username" placeholder="doctor" required>
+                    <div class="feature-tile">
+                        <span class="summary-label">3. Review Results</span>
+                        <strong>See disease, severity, and growth</strong>
+                        <small>Clear summaries, 3D output, and downloadable report actions.</small>
                     </div>
-                    <div>
-                        <label>Password</label>
-                        <input type="password" name="password" placeholder="••••••••" required>
-                    </div>
-                    <button class="btn" type="submit" id="submitBtn">Secure Login</button>
-                    {% if login_error is defined %}
-                        <div class="status error">{{ login_error }}</div>
-                    {% endif %}
-                </form>
-            </aside>
+                </section>
+            </div>
         </div>
     </div>
 {% endblock %}

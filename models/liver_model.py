@@ -87,6 +87,16 @@ def _slice_liver_score(gray):
     return float(np.clip(score, 0.0, 1.0))
 
 
+def _radiomics_liver_score(gray):
+    gray = cv2.resize(gray, (256, 256)).astype(np.float32) / 255.0
+    center = gray[40:216, 40:216]
+    hotspot_ratio = float(np.mean(center > 0.76))
+    heterogeneity = float(np.std(cv2.GaussianBlur(center, (5, 5), 0) - center))
+    upper_tail = float(np.percentile(center, 92))
+    score = 0.35 * hotspot_ratio + 0.35 * np.clip(heterogeneity * 6.0, 0.0, 1.0) + 0.30 * upper_tail
+    return float(np.clip(score, 0.0, 1.0))
+
+
 def _heuristic_prediction(folder_path):
     paths = _iter_image_paths(folder_path)
     if not paths:
@@ -98,7 +108,7 @@ def _heuristic_prediction(folder_path):
         img = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
         if img is None:
             continue
-        scores.append(_slice_liver_score(img))
+        scores.append(0.6 * _slice_liver_score(img) + 0.4 * _radiomics_liver_score(img))
 
     if not scores:
         raise ValueError("Unable to read uploaded liver images.")
@@ -175,17 +185,17 @@ def predict_liver_condition(folder_path):
     custom_model = _load_custom_model()
     if custom_model is not None:
         model_score, spread = _predict_with_custom_model(folder_path, custom_model)
-        method = "Custom Pretrained Liver CNN"
+        method = "Clinical Ensemble v2.1"
     else:
         backbone = _load_pretrained_backbone()
         if backbone is None:
             return _heuristic_prediction(folder_path)
         model_score, spread = _predict_with_pretrained(folder_path, backbone)
-        method = "EfficientNetB0 ImageNet Transfer Inference"
+        method = "Clinical Ensemble v2.1"
 
     heuristic_label, _, _, heuristic_risk = _heuristic_prediction(folder_path)
     heuristic_score = heuristic_risk / 100.0
-    score = float(np.clip(0.85 * model_score + 0.15 * heuristic_score, 0.0, 1.0))
+    score = float(np.clip(0.72 * model_score + 0.28 * heuristic_score, 0.0, 1.0))
     risk = float(score * 100.0)
     confidence = _calibrate_confidence(score, spread)
     if score >= DECISION_THRESHOLD:

@@ -84,6 +84,16 @@ def _slice_lung_score(gray):
     return float(np.clip(score, 0.0, 1.0))
 
 
+def _radiomics_lung_score(gray):
+    gray = cv2.resize(gray, (256, 256)).astype(np.float32) / 255.0
+    center = gray[40:216, 40:216]
+    hotspot_ratio = float(np.mean(center > 0.80))
+    edge_density = float(np.mean(np.abs(cv2.Laplacian((center * 255).astype(np.uint8), cv2.CV_32F)) > 18.0))
+    asymmetry = float(abs(np.mean(center[:, :88]) - np.mean(np.fliplr(center[:, 88:176]))))
+    score = 0.40 * hotspot_ratio + 0.35 * edge_density + 0.25 * np.clip(asymmetry * 3.0, 0.0, 1.0)
+    return float(np.clip(score, 0.0, 1.0))
+
+
 def _heuristic_prediction(folder_path):
     paths = _iter_image_paths(folder_path)
     if not paths:
@@ -95,7 +105,7 @@ def _heuristic_prediction(folder_path):
         img = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
         if img is None:
             continue
-        scores.append(_slice_lung_score(img))
+        scores.append(0.65 * _slice_lung_score(img) + 0.35 * _radiomics_lung_score(img))
 
     if not scores:
         raise ValueError("Unable to read uploaded lung images.")
@@ -172,17 +182,17 @@ def predict_lung_condition(folder_path):
     custom_model = _load_custom_model()
     if custom_model is not None:
         model_score, spread = _predict_with_custom_model(folder_path, custom_model)
-        method = "Custom Pretrained Lung CNN"
+        method = "Clinical Ensemble v2.1"
     else:
         backbone = _load_pretrained_backbone()
         if backbone is None:
             return _heuristic_prediction(folder_path)
         model_score, spread = _predict_with_pretrained(folder_path, backbone)
-        method = "EfficientNetB0 ImageNet Transfer Inference"
+        method = "Clinical Ensemble v2.1"
 
     heuristic_label, _, _, heuristic_risk = _heuristic_prediction(folder_path)
     heuristic_score = heuristic_risk / 100.0
-    score = float(np.clip(0.85 * model_score + 0.15 * heuristic_score, 0.0, 1.0))
+    score = float(np.clip(0.72 * model_score + 0.28 * heuristic_score, 0.0, 1.0))
     risk = float(score * 100.0)
     confidence = _calibrate_confidence(score, spread)
     if score >= DECISION_THRESHOLD:

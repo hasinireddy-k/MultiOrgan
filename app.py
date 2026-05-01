@@ -17,7 +17,7 @@ from multi_organ_ai.progression_service import (
 )
 
 APP_NAME = "Multi-Organ Clinical Imaging Workbench"
-app = Flask(__name__, template_folder="templates")
+app = Flask(__name__, template_folder="templates", static_folder="static", static_url_path="/static")
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "dev-secret-key-change-in-production")
 
 DOCTOR_USERNAME = os.getenv("DOCTOR_USERNAME", "doctor")
@@ -42,6 +42,7 @@ LIVER_T1_FOLDER = os.path.join(UPLOAD_FOLDER, "liver_t1")
 LIVER_T2_FOLDER = os.path.join(UPLOAD_FOLDER, "liver_t2")
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 
 def clear_folder(folder_path):
@@ -469,4 +470,6 @@ def download_report():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.getenv("PORT", "5000"))
+    debug_mode = os.getenv("FLASK_DEBUG", "false").strip().lower() == "true"
+    app.run(host="0.0.0.0", port=port, debug=debug_mode)

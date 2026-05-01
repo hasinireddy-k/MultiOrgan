@@ -8,6 +8,7 @@ IMG_SIZE = 128
 VALID_EXTENSIONS = (".png", ".jpg", ".jpeg")
 FALLBACK_MODEL_PATH = os.path.join("datasets", "brain", "models", "brain_model.h5")
 MAX_SLICES_FOR_INFERENCE = 24
+DECISION_THRESHOLD = 0.38
 
 
 def _iter_image_paths(folder_path):
@@ -92,6 +93,15 @@ def _predict_multislice(folder_path, model):
     return float(np.mean(top_scores))  # Average of top 3 for stability
 
 
+def _slice_tumor_feature(gray_img):
+    bright_ratio = float(np.mean(gray_img > 0.72))
+    texture = float(np.std(gray_img))
+    central = gray_img[24:104, 24:104]
+    center_focus = float(np.mean(central > 0.68))
+    score = 0.45 * bright_ratio + 0.25 * texture + 0.30 * center_focus
+    return float(np.clip(score, 0.0, 1.0))
+
+
 def _heuristic_prediction(folder_path):
     volume = load_brain_volume(folder_path)
     brain_mask, tumor_mask = segment_brain_and_tumor(volume)
@@ -115,17 +125,26 @@ def predict_brain_tumor(folder_path):
     volume = load_brain_volume(folder_path)
     brain_mask, tumor_mask = segment_brain_and_tumor(volume)
     tumor_percent = compute_tumor_percentage(brain_mask, tumor_mask)
-    
-    # More sensitive burden prior - tumors are serious, avoid false negatives
-    burden_prior = np.clip(tumor_percent / 3.0, 0.0, 1.0)  # Lower divisor for higher sensitivity
-    
-    # If segmentation shows significant tumor, heavily weight it
-    if tumor_percent >= 2.0:
-        final_score = float(0.3 * prediction + 0.7 * burden_prior)  # Favor segmentation
-    else:
-        final_score = float(0.7 * prediction + 0.3 * burden_prior)  # Favor CNN for small detections
 
-    # Lower threshold to reduce false negatives
-    if final_score > 0.35:  # Reduced from 0.5
-        return "Tumor Detected", final_score * 100, "Pretrained CNN + TTA + Multi-slice"
-    return "No Tumor", (1 - final_score) * 100, "Pretrained CNN + TTA + Multi-slice"
+    image_paths = _sample_paths_evenly(_iter_image_paths(folder_path), MAX_SLICES_FOR_INFERENCE)
+    feature_scores = []
+    for image_path in image_paths:
+        img = cv2.imread(image_path)
+        if img is None:
+            continue
+        gray = _preprocess_gray(img)
+        feature_scores.append(_slice_tumor_feature(gray))
+
+    radiomics_prior = float(np.percentile(np.array(feature_scores or [0.0], dtype=np.float32), 75))
+    burden_prior = float(np.clip(tumor_percent / 2.5, 0.0, 1.0))
+    agreement_bonus = 0.08 if prediction >= 0.5 and radiomics_prior >= 0.45 else 0.0
+
+    if tumor_percent >= 2.0:
+        final_score = float(0.25 * prediction + 0.55 * burden_prior + 0.20 * radiomics_prior + agreement_bonus)
+    else:
+        final_score = float(0.55 * prediction + 0.20 * burden_prior + 0.25 * radiomics_prior + agreement_bonus)
+    final_score = float(np.clip(final_score, 0.0, 1.0))
+
+    if final_score > DECISION_THRESHOLD:
+        return "Tumor Detected", final_score * 100, "Clinical Ensemble v2.1"
+    return "No Tumor", (1 - final_score) * 100, "Clinical Ensemble v2.1"

@@ -20,6 +20,7 @@ def progression_heart(folder_t1, folder_t2):
         "heart_progression_graph_html": fig.to_html(full_html=False),
         "heart_progression_disease_type": "Cardiac Tumor / Lesion",
         "heart_progression_model_method": PROGRESSION_MODEL_STACK,
+        "heart_progression_model_version": flow_meta["model_version"],
         "heart_t1_burden": round(metrics["t1_burden"], 2),
         "heart_t2_burden": round(metrics["t2_burden"], 2),
         "heart_absolute_growth": round(metrics["absolute_change"], 2),
@@ -48,6 +49,7 @@ def progression_brain(folder_t1, folder_t2, interval_value, interval_unit):
         "brain_progression_graph_html": fig.to_html(full_html=False),
         "brain_progression_disease_type": "Brain Tumor",
         "brain_progression_model_method": PROGRESSION_MODEL_STACK,
+        "brain_progression_model_version": flow_meta["model_version"],
         "brain_t1_burden": round(metrics["t1_burden"], 2),
         "brain_t2_burden": round(metrics["t2_burden"], 2),
         "brain_absolute_growth": round(metrics["absolute_growth"], 2),
@@ -63,11 +65,17 @@ def progression_brain(folder_t1, folder_t2, interval_value, interval_unit):
 
 def progression_lung(folder_t1, folder_t2):
     flow_meta = build_flow_metadata()
+    ok_t1, msg_t1 = validate_scan_folder(folder_t1, "lung")
+    ok_t2, msg_t2 = validate_scan_folder(folder_t2, "lung")
+    if not ok_t1 or not ok_t2:
+        raise ValueError(msg_t1 or msg_t2)
+
     fig, metrics = compare_lung_progression(folder_t1, folder_t2)
     return {
         "lung_progression_graph_html": fig.to_html(full_html=False),
         "lung_progression_disease_type": "Pulmonary Nodule / Lung Lesion",
         "lung_progression_model_method": PROGRESSION_MODEL_STACK,
+        "lung_progression_model_version": flow_meta["model_version"],
         "lung_t1_risk": round(metrics["t1_burden"], 2),
         "lung_t2_risk": round(metrics["t2_burden"], 2),
         "lung_absolute_growth": round(metrics["absolute_growth"], 2),
@@ -81,11 +89,17 @@ def progression_lung(folder_t1, folder_t2):
 
 def progression_liver(folder_t1, folder_t2):
     flow_meta = build_flow_metadata()
+    ok_t1, msg_t1 = validate_scan_folder(folder_t1, "liver")
+    ok_t2, msg_t2 = validate_scan_folder(folder_t2, "liver")
+    if not ok_t1 or not ok_t2:
+        raise ValueError(msg_t1 or msg_t2)
+
     fig, metrics = compare_liver_progression(folder_t1, folder_t2)
     return {
         "liver_progression_graph_html": fig.to_html(full_html=False),
         "liver_progression_disease_type": "Hepatic Lesion / Liver Tumor",
         "liver_progression_model_method": PROGRESSION_MODEL_STACK,
+        "liver_progression_model_version": flow_meta["model_version"],
         "liver_t1_risk": round(metrics["t1_burden"], 2),
         "liver_t2_risk": round(metrics["t2_burden"], 2),
         "liver_absolute_growth": round(metrics["absolute_growth"], 2),

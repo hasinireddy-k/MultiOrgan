@@ -106,3 +106,31 @@ Set these environment variables for direct SMTP sending:
 - `SMTP_SENDER` (optional, defaults to SMTP_USER)
 
 If SMTP is not configured, the app falls back to opening a `mailto:` draft.
+
+## Deploy As A Public Website
+This project is now set up to run on a hosting provider and generate a shareable link.
+
+Included deployment files:
+- `requirements.txt`
+- `Procfile`
+- `render.yaml`
+- `wsgi.py`
+
+### Local run
+```bash
+pip install -r requirements.txt
+python app.py
+```
+
+### Render deployment
+1. Push this repo to GitHub.
+2. Create a new Web Service on Render.
+3. Point it to this repository.
+4. Render can auto-detect `render.yaml`, or use:
+   - Build command: `pip install -r requirements.txt`
+   - Start command: `gunicorn wsgi:application`
+5. After deploy, Render gives you a public URL like:
+   `https://multi-organ-workbench.onrender.com`
+
+### Important note
+Large AI/model files and writable upload storage may need extra hosting setup if you want long-term public use at scale.
