@@ -1,136 +1,107 @@
-# Multi_Organ_Imaging_Workbench
+# Multi-Organ Imaging Workbench
 
-Professional multi-organ clinical dashboard with a structured multi-organ AI pipeline for:
-- Brain, heart, lung, and liver scan intake
-- Tumor / lesion segmentation
-- 2D-to-3D reconstruction
-- Disease prediction and progression analysis
-- Risk scoring and severity output
-- Unified all-in-one upload flow with disease selector
-- Separate progression workflow with disease selector
-- Patient name registry saved on each upload/progression run
+A Python-based medical-imaging workflow prototype for exploring scan intake, image processing, 2D-to-3D visualization, and progression-oriented comparisons across brain, heart, lung, and liver use cases.
 
-## Simple Tech Stack
+> **Research / learning prototype:** This repository is not a medical device and must not be used for diagnosis, treatment decisions, or clinical risk assessment. Outputs require validation by qualified professionals.
+
+## Problem and project goal
+
+Medical imaging workflows can involve several tools and separate steps for viewing scans, comparing studies, and preparing reports. This project explores a unified interface for organizing those steps and experimenting with image-analysis components.
+
+## Intended workflow
+
+1. **Scan intake:** Select an organ and provide the relevant CT or MRI input.
+2. **Preprocessing:** Validate and prepare uploaded images for downstream processing.
+3. **Analysis:** Route the selected organ workflow to the available analysis backend.
+4. **Visualization:** Explore image slices and 2D-to-3D reconstruction outputs where supported.
+5. **Progression comparison:** Compare two time-point inputs (for example, T1 and T2) where the workflow supports it.
+6. **Reporting:** Review the generated output and export a report where configured.
+
+The available models and outputs depend on the installed checkpoints, datasets, and configured backend. A model name in the code or architecture plan does not mean a trained, clinically validated model is included.
+
+## Technology
+
 - Python
-- PyTorch / MONAI
+- Flask
+- PyTorch / MONAI (where configured)
 - OpenCV
-- Streamlit / Web App
+- HTML, CSS, and JavaScript templates
+- Model-specific training and inference utilities
 
-## Core AI Pipeline
-1. Input
-   CT / MRI scans for Brain, Heart, Lung, and Liver
-2. Segmentation
-   Model target: `MedSAM`
-   Output: highlighted tumor / lesion mask
-3. 2D -> 3D Conversion
-   Model target: `SAM-Med3D`
-   Output: 3D organ visualization
-4. Disease Progression / Prediction
-   Model target: `3D U-Net`
-   Output: prediction map, growth estimate, severity
-5. Risk Scoring
-   Model target: `XGBoost`
-   Output: risk score percentage
+## Repository layout
 
-## Project Structure
-- `app.py`
-  Flask routes and session flow
-- `datasets/`
-  Organ-specific training and fallback datasets
-- `multi_organ_ai/analysis_service.py`
-  Organ analysis orchestration
-- `multi_organ_ai/progression_service.py`
-  T1/T2 progression orchestration
-- `multi_organ_ai/model_catalog.py`
-  Central model-stack naming
-- `organ_reconstruction/`
-  2D-to-3D reconstruction and progression visualization modules
-- `scan_processing/`
-  Scan validation and preprocessing utilities
-- `models/`
-  Existing prediction backends and training scripts
-- `templates/`
-  Dashboard and UI templates
+| Path | Responsibility |
+|---|---|
+| `app.py` | Flask application and request/session flow |
+| `scan_processing/` | Scan validation and preprocessing |
+| `multi_organ_ai/` | Analysis and progression orchestration |
+| `organ_reconstruction/` | 2D-to-3D and visualization modules |
+| `models/` | Model utilities, training scripts, and available checkpoints |
+| `datasets/` | Organ-specific data and fallback resources |
+| `templates/` | Web interface templates |
 
-## Doctor Login
-- Username: `doctor`
-- Password: `doctor123`
-- Multi-page flow:
-  - `login.html` (login/register gateway)
-  - `dashboard.html` (clinical app dashboard)
-- Login mode asks only: username + password
-- Register mode asks: doctor name, staff ID, hospital name, email, username, password
-- Register creates local doctor account in `uploads/doctor_registry.json`
+## Run locally
 
-## Home Page Flow
-- Single analysis form: patient name + disease type + files
-- Separate progression form: patient name + progression disease type + T1/T2 files
-- Profile card
-- Recent patient history panel (saved in `uploads/patient_registry.json`)
-- Full-screen 2D-to-3D reconstruction viewport
-- Email export action for latest generated report
+### Requirements
+- Python 3.10+ (use a version supported by the installed ML dependencies)
+- pip
 
-## Best Lung/Liver Model Workflow
-The app automatically searches and uses the strongest available custom checkpoints first:
-- `models/lung_best_model.keras`
-- `models/liver_best_model.keras`
-
-If these are not present, it falls back to transfer-based pretrained inference and finally heuristic logic.
-
-## Train Your Own Best Models
-Expected dataset layout:
-
-`data/lung/normal`, `data/lung/abnormal`  
-`data/liver/normal`, `data/liver/abnormal`
-
-Train commands:
+### Setup
 
 ```bash
-python models/train_lung_model.py
-python models/train_liver_model.py
+git clone https://github.com/hasinireddy-k/MultiOrgan.git
+cd MultiOrgan
+
+python -m venv .venv
 ```
 
-These scripts use transfer learning, validation AUC checkpointing, early stopping, and fine-tuning.
+Activate the environment:
 
-## Model Choice Rationale (from literature trend)
-- `EfficientNet` transfer learning is selected as the default practical backbone for lung/liver slice classification due to strong accuracy/efficiency tradeoff.
-- For full 3D segmentation-heavy pipelines, `nnU-Net` is a strong benchmark family and can be added in future if you want dedicated organ segmentation training.
+**Windows PowerShell**
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
 
-## Email Export Configuration (Optional SMTP)
-Set these environment variables for direct SMTP sending:
+**macOS / Linux**
+```bash
+source .venv/bin/activate
+```
 
-- `SMTP_HOST`
-- `SMTP_PORT` (default `587`)
-- `SMTP_USER`
-- `SMTP_PASS`
-- `SMTP_SENDER` (optional, defaults to SMTP_USER)
+Install dependencies and start the application:
 
-If SMTP is not configured, the app falls back to opening a `mailto:` draft.
-
-## Deploy As A Public Website
-This project is now set up to run on a hosting provider and generate a shareable link.
-
-Included deployment files:
-- `requirements.txt`
-- `Procfile`
-- `render.yaml`
-- `wsgi.py`
-
-### Local run
 ```bash
 pip install -r requirements.txt
 python app.py
 ```
 
-### Render deployment
-1. Push this repo to GitHub.
-2. Create a new Web Service on Render.
-3. Point it to this repository.
-4. Render can auto-detect `render.yaml`, or use:
-   - Build command: `pip install -r requirements.txt`
-   - Start command: `gunicorn wsgi:application`
-5. After deploy, Render gives you a public URL like:
-   `https://multi-organ-workbench.onrender.com`
+Open the local address printed by Flask in the terminal.
 
-### Important note
-Large AI/model files and writable upload storage may need extra hosting setup if you want long-term public use at scale.
+## Model and data setup
+
+Some analysis paths depend on local datasets or trained checkpoints. Review the scripts under `models/` and the expected dataset layout before running training. Do not assume that a checkpoint is present simply because a model path is referenced in the code.
+
+Never commit private patient data, credentials, local uploads, or large datasets unless redistribution is permitted. Use synthetic or properly de-identified samples for demonstrations.
+
+## Security and privacy
+
+- Do not use hard-coded demo credentials for a public deployment.
+- Store secrets in environment variables and keep them out of Git.
+- Restrict access to uploaded scans and generated reports.
+- Define retention and deletion behavior before handling real user data.
+- Add authentication, authorization, and audit logging before any real-world deployment.
+
+## Testing and validation
+
+Before presenting model performance, document the dataset source, preprocessing, train/validation/test split, evaluation metrics, and model checkpoint used. Do not report heuristic or placeholder outputs as trained-model predictions.
+
+## Current limitations and next steps
+
+- Model availability varies by organ and local checkpoint configuration.
+- Clinical validity and diagnostic performance have not been established.
+- Scanned-image preprocessing, robust DICOM handling, and reproducible evaluation need further validation.
+- Add automated tests for upload validation, preprocessing, and analysis routes.
+- Add sample screenshots using synthetic or approved de-identified data.
+
+---
+
+This project is an engineering exploration of multi-organ imaging workflows and visualization, not a clinically validated diagnostic system.
