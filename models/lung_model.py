@@ -1,29 +1,23 @@
 import os
+from functools import lru_cache
+
 import cv2
 import numpy as np
+from scan_processing.image_preprocessing import iter_scan_paths, resize_preserving_aspect
 
 MODEL_CANDIDATES = [
     os.path.join("models", "lung_best_model.keras"),
     os.path.join("models", "lung_best_model.h5"),
     os.path.join("models", "lung_model.keras"),
     os.path.join("models", "lung_model.h5"),
-    os.path.join("datasets", "brain", "models", "lung_best_model.keras"),
-    os.path.join("datasets", "brain", "models", "lung_model.h5"),
 ]
 IMG_SIZE = 224
-VALID_EXTENSIONS = (".png", ".jpg", ".jpeg")
 MAX_SLICES_FOR_INFERENCE = 24
 DECISION_THRESHOLD = 0.5
 
 
 def _iter_image_paths(folder_path):
-    paths = []
-    if not os.path.isdir(folder_path):
-        return paths
-    for name in sorted(os.listdir(folder_path)):
-        if name.lower().endswith(VALID_EXTENSIONS):
-            paths.append(os.path.join(folder_path, name))
-    return paths
+    return iter_scan_paths(folder_path)
 
 
 def _sample_paths_evenly(paths, max_count):
@@ -33,32 +27,22 @@ def _sample_paths_evenly(paths, max_count):
     return [paths[i] for i in indices]
 
 
+@lru_cache(maxsize=1)
 def _load_custom_model():
+    model_path = next((path for path in MODEL_CANDIDATES if os.path.exists(path)), None)
+    if model_path is None:
+        return None
+
     try:
         from tensorflow.keras.models import load_model
     except ImportError:
         return None
 
-    for model_path in MODEL_CANDIDATES:
-        if os.path.exists(model_path):
-            return load_model(model_path)
-    return None
-
-
-def _load_pretrained_backbone():
-    try:
-        from tensorflow.keras.applications import EfficientNetB0
-    except ImportError:
-        return None
-
-    try:
-        return EfficientNetB0(weights="imagenet", include_top=False, pooling="avg")
-    except Exception:
-        return None
+    return load_model(model_path)
 
 
 def _prepare_rgb(image):
-    img = cv2.resize(image, (IMG_SIZE, IMG_SIZE))
+    img = resize_preserving_aspect(image, size=IMG_SIZE)
     if len(img.shape) == 2:
         img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
     lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
@@ -69,7 +53,7 @@ def _prepare_rgb(image):
 
 
 def _slice_lung_score(gray):
-    gray = cv2.resize(gray, (256, 256))
+    gray = resize_preserving_aspect(gray, size=256)
     gray = gray.astype(np.float32) / 255.0
 
     mid = gray[48:208, 48:208]
@@ -85,7 +69,7 @@ def _slice_lung_score(gray):
 
 
 def _radiomics_lung_score(gray):
-    gray = cv2.resize(gray, (256, 256)).astype(np.float32) / 255.0
+    gray = resize_preserving_aspect(gray, size=256).astype(np.float32) / 255.0
     center = gray[40:216, 40:216]
     hotspot_ratio = float(np.mean(center > 0.80))
     edge_density = float(np.mean(np.abs(cv2.Laplacian((center * 255).astype(np.uint8), cv2.CV_32F)) > 18.0))
@@ -113,9 +97,9 @@ def _heuristic_prediction(folder_path):
     risk = float(np.percentile(np.array(scores, dtype=np.float32), 70) * 100.0)
     if risk >= 52.0:
         confidence = float(min(98.0, 55.0 + (risk - 50.0) * 1.6))
-        return "Potential Pulmonary Abnormality", confidence, "Radiology Heuristic", risk
+        return "Potential Pulmonary Abnormality", confidence, "Radiology heuristic (unvalidated)", risk
     confidence = float(min(98.0, 55.0 + (50.0 - risk) * 1.6))
-    return "Likely Normal", confidence, "Radiology Heuristic", risk
+    return "Likely Normal", confidence, "Radiology heuristic (unvalidated)", risk
 
 
 def _predict_with_custom_model(folder_path, model):
@@ -145,32 +129,6 @@ def _predict_with_custom_model(folder_path, model):
     return float(0.65 * np.median(scores) + 0.35 * np.percentile(scores, 75)), float(np.std(scores))
 
 
-def _predict_with_pretrained(folder_path, backbone):
-    from tensorflow.keras.applications.efficientnet import preprocess_input
-
-    paths = _iter_image_paths(folder_path)
-    if not paths:
-        raise ValueError("No valid lung image found. Upload PNG/JPG slices.")
-
-    sampled = _sample_paths_evenly(paths, MAX_SLICES_FOR_INFERENCE)
-    batch = []
-    for image_path in sampled:
-        img = cv2.imread(image_path)
-        if img is None:
-            continue
-        batch.append(_prepare_rgb(img))
-
-    if not batch:
-        raise ValueError("Unable to read uploaded lung images.")
-
-    x = preprocess_input(np.stack(batch, axis=0))
-    features = backbone.predict(x, verbose=0)
-    activation = np.mean(np.abs(features), axis=1)
-    z = (activation - np.mean(activation)) / (np.std(activation) + 1e-6)
-    score = float(np.clip(0.5 + 0.22 * np.mean(z), 0.0, 1.0))
-    return score, float(np.std(activation))
-
-
 def _calibrate_confidence(score, spread):
     margin = abs(score - DECISION_THRESHOLD) * 2.0
     stability = float(np.clip(1.0 - min(1.0, spread), 0.0, 1.0))
@@ -180,15 +138,9 @@ def _calibrate_confidence(score, spread):
 
 def predict_lung_condition(folder_path):
     custom_model = _load_custom_model()
-    if custom_model is not None:
-        model_score, spread = _predict_with_custom_model(folder_path, custom_model)
-        method = "Clinical Ensemble v2.1"
-    else:
-        backbone = _load_pretrained_backbone()
-        if backbone is None:
-            return _heuristic_prediction(folder_path)
-        model_score, spread = _predict_with_pretrained(folder_path, backbone)
-        method = "Clinical Ensemble v2.1"
+    if custom_model is None:
+        return _heuristic_prediction(folder_path)
+    model_score, spread = _predict_with_custom_model(folder_path, custom_model)
 
     heuristic_label, _, _, heuristic_risk = _heuristic_prediction(folder_path)
     heuristic_score = heuristic_risk / 100.0
@@ -196,7 +148,7 @@ def predict_lung_condition(folder_path):
     risk = float(score * 100.0)
     confidence = _calibrate_confidence(score, spread)
     if score >= DECISION_THRESHOLD:
-        return "Potential Pulmonary Abnormality", confidence, method, risk
+        return "Potential Pulmonary Abnormality", confidence, "Local checkpoint + heuristic fusion (unvalidated)", risk
     if heuristic_label == "Potential Pulmonary Abnormality" and score >= 0.47:
-        return "Potential Pulmonary Abnormality", confidence, method + " + Heuristic Prior", risk
-    return "Likely Normal", confidence, method, risk
+        return "Potential Pulmonary Abnormality", confidence, "Local checkpoint + heuristic fusion (unvalidated)", risk
+    return "Likely Normal", confidence, "Local checkpoint + heuristic fusion (unvalidated)", risk

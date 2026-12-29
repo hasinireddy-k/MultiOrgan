@@ -1,7 +1,10 @@
 import os
+from functools import lru_cache
+
 import cv2
 import numpy as np
 from organ_reconstruction.brain_3d import load_brain_volume, segment_brain_and_tumor, compute_tumor_percentage
+from scan_processing.image_preprocessing import iter_scan_paths, resize_preserving_aspect
 
 MODEL_PATH = os.path.join("models", "brain_model.h5")
 IMG_SIZE = 128
@@ -12,11 +15,7 @@ DECISION_THRESHOLD = 0.38
 
 
 def _iter_image_paths(folder_path):
-    paths = []
-    for name in sorted(os.listdir(folder_path)):
-        if name.lower().endswith(VALID_EXTENSIONS):
-            paths.append(os.path.join(folder_path, name))
-    return paths
+    return iter_scan_paths(folder_path)
 
 
 def _sample_paths_evenly(paths, max_count):
@@ -26,21 +25,22 @@ def _sample_paths_evenly(paths, max_count):
     return [paths[i] for i in indices]
 
 
+@lru_cache(maxsize=1)
 def _load_model():
+    model_path = MODEL_PATH if os.path.exists(MODEL_PATH) else FALLBACK_MODEL_PATH
+    if not os.path.exists(model_path):
+        return None
+
     try:
         from tensorflow.keras.models import load_model
     except ImportError:
-        return None
-
-    model_path = MODEL_PATH if os.path.exists(MODEL_PATH) else FALLBACK_MODEL_PATH
-    if not os.path.exists(model_path):
         return None
 
     return load_model(model_path)
 
 
 def _preprocess_gray(img):
-    img = cv2.resize(img, (IMG_SIZE, IMG_SIZE))
+    img = resize_preserving_aspect(img, size=IMG_SIZE)
     img = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
     # CLAHE improves local contrast in MR-like grayscale images.
@@ -102,29 +102,31 @@ def _slice_tumor_feature(gray_img):
     return float(np.clip(score, 0.0, 1.0))
 
 
-def _heuristic_prediction(folder_path):
-    volume = load_brain_volume(folder_path)
-    brain_mask, tumor_mask = segment_brain_and_tumor(volume)
-    tumor_percent = compute_tumor_percentage(brain_mask, tumor_mask)
+def _heuristic_prediction(folder_path, tumor_percent=None):
+    if tumor_percent is None:
+        volume = load_brain_volume(folder_path)
+        brain_mask, tumor_mask = segment_brain_and_tumor(volume)
+        tumor_percent = compute_tumor_percentage(brain_mask, tumor_mask)
 
     if tumor_percent >= 0.5:  # Reduced from 1.0% to detect smaller tumors
         confidence = min(99.0, 60.0 + tumor_percent * 3.0)  # Adjusted confidence calculation
-        return "Tumor Detected", confidence, "Segmentation Heuristic"
+        return "Tumor Detected", confidence, "3D threshold segmentation heuristic (unvalidated)"
     confidence = max(50.0, 95.0 - (tumor_percent * 20.0))  # Adjusted for smaller tumors
-    return "No Tumor", confidence, "Segmentation Heuristic"
+    return "No Tumor", confidence, "3D threshold segmentation heuristic (unvalidated)"
 
 
-def predict_brain_tumor(folder_path):
+def predict_brain_tumor(folder_path, tumor_percent=None):
     model = _load_model()
     if model is None:
-        return _heuristic_prediction(folder_path)
+        return _heuristic_prediction(folder_path, tumor_percent)
 
     prediction = _predict_multislice(folder_path, model)
 
     # Blend CNN output with 3D segmentation burden for more stable decisions.
-    volume = load_brain_volume(folder_path)
-    brain_mask, tumor_mask = segment_brain_and_tumor(volume)
-    tumor_percent = compute_tumor_percentage(brain_mask, tumor_mask)
+    if tumor_percent is None:
+        volume = load_brain_volume(folder_path)
+        brain_mask, tumor_mask = segment_brain_and_tumor(volume)
+        tumor_percent = compute_tumor_percentage(brain_mask, tumor_mask)
 
     image_paths = _sample_paths_evenly(_iter_image_paths(folder_path), MAX_SLICES_FOR_INFERENCE)
     feature_scores = []
@@ -146,5 +148,5 @@ def predict_brain_tumor(folder_path):
     final_score = float(np.clip(final_score, 0.0, 1.0))
 
     if final_score > DECISION_THRESHOLD:
-        return "Tumor Detected", final_score * 100, "Clinical Ensemble v2.1"
-    return "No Tumor", (1 - final_score) * 100, "Clinical Ensemble v2.1"
+        return "Tumor Detected", final_score * 100, "Local CNN checkpoint + heuristic fusion (unvalidated)"
+    return "No Tumor", (1 - final_score) * 100, "Local CNN checkpoint + heuristic fusion (unvalidated)"

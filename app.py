@@ -1,4 +1,5 @@
 import json
+import hmac
 import os
 import smtplib
 from datetime import datetime
@@ -7,21 +8,19 @@ from email.message import EmailMessage
 from urllib.parse import quote
 
 from flask import Flask, make_response, redirect, render_template, request, session, url_for
-
-from multi_organ_ai.analysis_service import analyze_scan
-from multi_organ_ai.progression_service import (
-    progression_brain,
-    progression_heart,
-    progression_liver,
-    progression_lung,
-)
+from scan_processing.upload_service import cleanup_scan_uploads, save_scan_uploads
+from werkzeug.security import check_password_hash, generate_password_hash
 
 APP_NAME = "Multi-Organ Clinical Imaging Workbench"
 app = Flask(__name__, template_folder="templates", static_folder="static", static_url_path="/static")
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "dev-secret-key-change-in-production")
+app.config["MAX_CONTENT_LENGTH"] = int(os.getenv("MAX_CONTENT_LENGTH", str(256 * 1024 * 1024)))
 
-DOCTOR_USERNAME = os.getenv("DOCTOR_USERNAME", "doctor")
-DOCTOR_PASSWORD = os.getenv("DOCTOR_PASSWORD", "doctor123")
+APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
+LOCAL_DOCTOR_USERNAME = "doctor" if APP_ENV != "production" else ""
+LOCAL_DOCTOR_PASSWORD = "doctor123" if APP_ENV != "production" else ""
+DOCTOR_USERNAME = os.getenv("DOCTOR_USERNAME", LOCAL_DOCTOR_USERNAME)
+DOCTOR_PASSWORD = os.getenv("DOCTOR_PASSWORD", LOCAL_DOCTOR_PASSWORD)
 
 UPLOAD_FOLDER = "uploads"
 PATIENTS_FILE = os.path.join(UPLOAD_FOLDER, "patient_registry.json")
@@ -43,14 +42,6 @@ LIVER_T2_FOLDER = os.path.join(UPLOAD_FOLDER, "liver_t2")
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-
-
-def clear_folder(folder_path):
-    os.makedirs(folder_path, exist_ok=True)
-    for file_name in os.listdir(folder_path):
-        file_path = os.path.join(folder_path, file_name)
-        if os.path.isfile(file_path):
-            os.remove(file_path)
 
 
 def _load_patient_registry():
@@ -77,6 +68,24 @@ def _load_doctor_registry():
     except (json.JSONDecodeError, OSError):
         pass
     return []
+
+
+def _is_password_hash(password):
+    return isinstance(password, str) and password.startswith(("scrypt:", "pbkdf2:"))
+
+
+def _verify_registry_password(stored_password, submitted_password):
+    if not isinstance(stored_password, str):
+        return False
+    if _is_password_hash(stored_password):
+        try:
+            return check_password_hash(stored_password, submitted_password)
+        except ValueError:
+            return False
+    return hmac.compare_digest(
+        stored_password.encode("utf-8"),
+        submitted_password.encode("utf-8"),
+    )
 
 
 def _save_doctor_registry(entries):
@@ -111,8 +120,10 @@ def _register_patient(patient_name, disease_type, stage, clinical_status="recove
     _save_patient_registry(entries[-200:])
 
 
-def _recent_patients(limit=10):
+def _recent_patients(limit=10, doctor_username=None):
     entries = _load_patient_registry()
+    if doctor_username:
+        entries = [entry for entry in entries if entry.get("doctor_username") == doctor_username]
     return list(reversed(entries[-limit:]))
 
 
@@ -199,7 +210,6 @@ def render_home(**kwargs):
         app_name=APP_NAME,
         is_authenticated=is_authenticated,
         doctor_profile=profile,
-        patient_history=_recent_patients(),
         profile_data=profile_data,
         has_output=has_output,
         **kwargs,
@@ -216,14 +226,14 @@ def doctor_required(route_func):
     return wrapper
 
 
-def _save_files(files, target_folder):
-    clear_folder(target_folder)
-    saved_any = False
-    for file in files:
-        if file and file.filename:
-            file.save(os.path.join(target_folder, file.filename))
-            saved_any = True
-    return saved_any
+@app.route("/plotly.min.js")
+def plotly_js():
+    from plotly.offline import get_plotlyjs
+
+    response = make_response(get_plotlyjs())
+    response.headers["Content-Type"] = "application/javascript"
+    response.headers["Cache-Control"] = "public, max-age=86400"
+    return response
 
 
 @app.route("/")
@@ -268,7 +278,7 @@ def doctor_login():
         doctors.append(
             {
                 "username": username,
-                "password": password,
+                "password": generate_password_hash(password),
                 "name": doctor_name,
                 "staff_id": staff_id,
                 "hospital_name": hospital_name,
@@ -278,11 +288,20 @@ def doctor_login():
         )
         _save_doctor_registry(doctors)
     else:
-        default_ok = username == DOCTOR_USERNAME and password == DOCTOR_PASSWORD
-        registry_ok = doctor_match is not None and doctor_match.get("password") == password
+        default_ok = (
+            bool(DOCTOR_USERNAME and DOCTOR_PASSWORD)
+            and hmac.compare_digest(username.encode("utf-8"), DOCTOR_USERNAME.encode("utf-8"))
+            and hmac.compare_digest(password.encode("utf-8"), DOCTOR_PASSWORD.encode("utf-8"))
+        )
+        registry_ok = doctor_match is not None and _verify_registry_password(
+            doctor_match.get("password"), password
+        )
         if not (default_ok or registry_ok):
             return render_home(login_error="Invalid credentials. Use Register mode if new.")
         if registry_ok:
+            if not _is_password_hash(doctor_match.get("password")):
+                doctor_match["password"] = generate_password_hash(password)
+                _save_doctor_registry(doctors)
             doctor_name = doctor_match.get("name", doctor_name)
             staff_id = doctor_match.get("staff_id", staff_id)
             hospital_name = doctor_match.get("hospital_name", hospital_name)
@@ -329,27 +348,32 @@ def analyze():
     if disease_type not in disease_folder_map:
         return render_home(result_error="Select a valid disease type.", selected_disease="heart")
 
-    if not _save_files(files, disease_folder_map[disease_type]):
+    scan_folder = save_scan_uploads(files, disease_folder_map[disease_type])
+    if not scan_folder:
         return render_home(
-            result_error="Upload one or more files before running analysis.",
+            result_error="Upload one or more PNG or JPG scan slices before running analysis.",
             selected_disease=disease_type,
         )
 
     if clinical_status not in ("recovering", "recovered"):
         clinical_status = "recovering"
-    _register_patient(patient_name, disease_type, "analysis", clinical_status)
-
     try:
-        result = analyze_scan(disease_type, disease_folder_map[disease_type])
+        from multi_organ_ai.analysis_service import analyze_scan
+
+        result = analyze_scan(disease_type, scan_folder)
     except ValueError as exc:
         return render_home(
             result_error=str(exc),
             selected_disease=disease_type,
         )
+    finally:
+        cleanup_scan_uploads(scan_folder)
 
+    _register_patient(patient_name, disease_type, "analysis", clinical_status)
     _set_last_report(patient_name, disease_type, "analysis", result)
     return render_home(
         selected_disease=disease_type,
+        analysis_patient_name=patient_name,
         **result,
     )
 
@@ -370,32 +394,38 @@ def progression_run():
         )
 
     if progression_disease == "heart":
-        t1_ok = _save_files(t1_files, HEART_T1_FOLDER)
-        t2_ok = _save_files(t2_files, HEART_T2_FOLDER)
+        t1_folder = save_scan_uploads(t1_files, HEART_T1_FOLDER)
+        t2_folder = save_scan_uploads(t2_files, HEART_T2_FOLDER)
     elif progression_disease == "brain":
-        t1_ok = _save_files(t1_files, BRAIN_T1_FOLDER)
-        t2_ok = _save_files(t2_files, BRAIN_T2_FOLDER)
+        t1_folder = save_scan_uploads(t1_files, BRAIN_T1_FOLDER)
+        t2_folder = save_scan_uploads(t2_files, BRAIN_T2_FOLDER)
     elif progression_disease == "lung":
-        t1_ok = _save_files(t1_files, LUNG_T1_FOLDER)
-        t2_ok = _save_files(t2_files, LUNG_T2_FOLDER)
+        t1_folder = save_scan_uploads(t1_files, LUNG_T1_FOLDER)
+        t2_folder = save_scan_uploads(t2_files, LUNG_T2_FOLDER)
     else:
-        t1_ok = _save_files(t1_files, LIVER_T1_FOLDER)
-        t2_ok = _save_files(t2_files, LIVER_T2_FOLDER)
+        t1_folder = save_scan_uploads(t1_files, LIVER_T1_FOLDER)
+        t2_folder = save_scan_uploads(t2_files, LIVER_T2_FOLDER)
 
-    if not t1_ok or not t2_ok:
+    if not t1_folder or not t2_folder:
+        if t1_folder:
+            cleanup_scan_uploads(t1_folder)
+        if t2_folder:
+            cleanup_scan_uploads(t2_folder)
         return render_home(
-            progression_error="Upload both T1 and T2 scan files.",
+            progression_error="Upload PNG or JPG slices for both T1 and T2 scans.",
             progression_selected_disease=progression_disease,
         )
 
     if clinical_status not in ("recovering", "recovered"):
         clinical_status = "recovering"
-    _register_patient(patient_name, progression_disease, "progression", clinical_status)
-
     try:
         if progression_disease == "heart":
-            result = progression_heart(HEART_T1_FOLDER, HEART_T2_FOLDER)
+            from multi_organ_ai.progression_service import progression_heart
+
+            result = progression_heart(t1_folder, t2_folder)
         elif progression_disease == "brain":
+            from multi_organ_ai.progression_service import progression_brain
+
             interval_value_text = request.form.get("interval_value", "1").strip()
             interval_unit = request.form.get("interval_unit", "week").strip().lower()
             try:
@@ -404,17 +434,24 @@ def progression_run():
                 interval_value = 1
             if interval_unit not in ("week", "month"):
                 interval_unit = "week"
-            result = progression_brain(BRAIN_T1_FOLDER, BRAIN_T2_FOLDER, interval_value, interval_unit)
+            result = progression_brain(t1_folder, t2_folder, interval_value, interval_unit)
         elif progression_disease == "lung":
-            result = progression_lung(LUNG_T1_FOLDER, LUNG_T2_FOLDER)
+            from multi_organ_ai.progression_service import progression_lung
+
+            result = progression_lung(t1_folder, t2_folder)
         else:
-            result = progression_liver(LIVER_T1_FOLDER, LIVER_T2_FOLDER)
+            from multi_organ_ai.progression_service import progression_liver
+
+            result = progression_liver(t1_folder, t2_folder)
     except ValueError as exc:
         return render_home(
             progression_error=str(exc),
             progression_selected_disease=progression_disease,
         )
+    finally:
+        cleanup_scan_uploads(t1_folder, t2_folder)
 
+    _register_patient(patient_name, progression_disease, "progression", clinical_status)
     _set_last_report(patient_name, progression_disease, "progression", result)
     return render_home(
         progression_selected_disease=progression_disease,

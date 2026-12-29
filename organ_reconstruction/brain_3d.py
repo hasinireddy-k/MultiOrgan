@@ -1,33 +1,19 @@
-import os
-import cv2
 import numpy as np
-from scipy.ndimage import gaussian_filter, label, binary_closing, binary_opening, binary_fill_holes
+from scipy.ndimage import label, binary_closing, binary_opening, binary_fill_holes
 from skimage import measure
 import plotly.graph_objects as go
+from scan_processing.image_preprocessing import load_grayscale_volume
 
-VALID_EXTENSIONS = (".png", ".jpg", ".jpeg")
-MIN_TUMOR_CLUSTER_SIZE = 50  # Reduced from 120 to detect smaller tumors
+MIN_TUMOR_CLUSTER_SIZE = 28
+MESH_DOWNSAMPLE_FACTOR = 4
 
 
 def load_brain_volume(slice_folder):
-    slices = []
-    clahe = cv2.createCLAHE(clipLimit=2.2, tileGridSize=(8, 8))
-
-    for file in sorted(os.listdir(slice_folder)):
-        if file.lower().endswith(VALID_EXTENSIONS):
-            img = cv2.imread(os.path.join(slice_folder, file), 0)
-            if img is not None:
-                img = cv2.resize(img, (256, 256))
-                img = cv2.GaussianBlur(img, (3, 3), 0)
-                img = clahe.apply(img)
-                slices.append(img)
-
-    if len(slices) == 0:
-        raise ValueError("No brain slice images found.")
-
-    volume = np.stack(slices, axis=0).astype(np.float32)
-    volume = (volume - np.min(volume)) / (np.max(volume) - np.min(volume) + 1e-8)
-    return gaussian_filter(volume, sigma=(0.8, 1.0, 1.0))
+    return load_grayscale_volume(
+        slice_folder,
+        clahe_clip=2.2,
+        empty_message="No brain slice images found.",
+    )
 
 
 def segment_brain_and_tumor(volume):
@@ -42,10 +28,10 @@ def segment_brain_and_tumor(volume):
     raw_tumor = binary_closing(raw_tumor, iterations=1)
 
     labeled, num_features = label(raw_tumor)
-    tumor_mask = np.zeros_like(raw_tumor)
-    for region in range(1, num_features + 1):
-        if np.sum(labeled == region) >= MIN_TUMOR_CLUSTER_SIZE:
-            tumor_mask[labeled == region] = 1
+    component_sizes = np.bincount(labeled.ravel(), minlength=num_features + 1)
+    keep_components = component_sizes >= MIN_TUMOR_CLUSTER_SIZE
+    keep_components[0] = False
+    tumor_mask = keep_components[labeled]
 
     return brain_mask, tumor_mask
 
@@ -60,14 +46,17 @@ def _add_mesh(fig, mask, color, opacity, name):
     if not np.any(mask):
         return
     try:
-        verts, faces, _, _ = measure.marching_cubes(mask.astype(np.float32), level=0)
+        factor = max(1, min(MESH_DOWNSAMPLE_FACTOR, min(mask.shape) // 2))
+        sampled_mask = np.pad(mask[::factor, ::factor, ::factor].astype(np.uint8), 1)
+        verts, faces, _, _ = measure.marching_cubes(sampled_mask, level=0.5)
     except ValueError:
         return
+    verts = (verts - 1.0) * factor
     fig.add_trace(
         go.Mesh3d(
-            x=verts[:, 0],
+            x=verts[:, 2],
             y=verts[:, 1],
-            z=verts[:, 2],
+            z=verts[:, 0],
             i=faces[:, 0],
             j=faces[:, 1],
             k=faces[:, 2],
@@ -95,20 +84,33 @@ def generate_3d_brain(slice_folder):
         }
 
     fig = go.Figure()
-    _add_mesh(fig, brain_mask, "lightsteelblue", 0.33, "Brain Tissue")
-    _add_mesh(fig, tumor_mask, "crimson", 0.92, "Tumor Candidate")
+    _add_mesh(fig, brain_mask, "#8fb6e8", 0.62, "Brain Tissue")
+    _add_mesh(fig, tumor_mask, "crimson", 0.92, "High-intensity candidate")
 
     fig.update_layout(
-        title=f"3D Brain Reconstruction (Tumor Burden: {tumor_percent:.2f}%)",
+        height=560,
+        autosize=True,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#f8fafc", size=13),
+        title=f"3D Brain Surface Estimate (candidate burden: {tumor_percent:.2f}%)",
         scene=dict(
             xaxis_visible=False,
             yaxis_visible=False,
             zaxis_visible=False,
             camera=dict(eye=dict(x=1.6, y=1.46, z=1.26)),
-            bgcolor="rgb(243,248,255)",
+            bgcolor="rgb(10,18,32)",
             aspectmode="data",
         ),
-        legend=dict(orientation="h", yanchor="bottom", y=0.02, xanchor="center", x=0.5),
+        legend=dict(
+            orientation="h", yanchor="bottom", y=0.02, xanchor="center", x=0.5,
+            bgcolor="rgba(10,18,32,0.96)", bordercolor="#3a506b", borderwidth=1,
+            font=dict(color="#f8fafc", size=13),
+        ),
+        hoverlabel=dict(
+            bgcolor="#111e30", bordercolor="#72a7ff",
+            font=dict(color="#f8fafc", size=13),
+        ),
         margin=dict(l=0, r=0, t=50, b=0),
     )
     return fig, tumor_percent, tumor_centroid

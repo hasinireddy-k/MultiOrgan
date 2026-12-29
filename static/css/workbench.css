@@ -1,0 +1,1982 @@
+:root {
+    color-scheme: dark;
+    --clinical-ink: #e7eef8;
+    --clinical-muted: #9eafc4;
+    --clinical-blue: #72a7ff;
+    --clinical-teal: #55d6bd;
+    --clinical-border: #26374d;
+    --clinical-surface: #111e30;
+    --clinical-canvas: #0a1220;
+    --clinical-radius: 20px;
+    --clinical-shadow: 0 14px 38px rgba(27, 48, 76, 0.08);
+}
+
+@media (min-width: 721px) and (max-width: 850px) {
+    .dashboard-shell .hero {
+        grid-template-columns: minmax(0, 1.3fr) minmax(220px, 0.7fr);
+    }
+
+    .dashboard-health-art {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-row: 2;
+        min-height: 150px;
+    }
+
+    .dashboard-health-art .health-illustration {
+        width: 150px;
+    }
+
+    .dashboard-hero-side {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body,
+body.login-shell,
+body.dashboard-shell,
+body.profile-shell {
+    min-height: 100vh;
+    color: var(--clinical-ink);
+    background: var(--clinical-canvas);
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+body.login-shell {
+    background:
+        radial-gradient(ellipse at 12% 8%, rgba(37, 99, 235, 0.09), transparent 36%),
+        linear-gradient(160deg, #f7f9fc, #edf3f8);
+}
+
+body.dashboard-shell,
+body.profile-shell {
+    background:
+        radial-gradient(ellipse at 85% 0, rgba(15, 139, 141, 0.07), transparent 32%),
+        #f3f6fa;
+}
+
+.particles,
+.scan-bg,
+.organ {
+    pointer-events: none;
+}
+
+.login-shell .wrap,
+.dashboard-wrap,
+.profile-shell .wrap {
+    width: min(1440px, calc(100% - 48px));
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 32px 0 52px;
+    display: grid;
+    align-content: start;
+    justify-items: stretch;
+    gap: 22px;
+}
+
+.home-shell {
+    width: min(1220px, 100%);
+    margin: auto;
+    gap: 20px;
+}
+
+.home-grid-main {
+    grid-template-columns: minmax(0, 1.2fr) minmax(340px, 0.8fr);
+    gap: 20px;
+    align-items: stretch;
+}
+
+.home-hero,
+.home-auth-panel,
+.home-feature-panel,
+.dashboard-shell .nav,
+.dashboard-shell .panel,
+.dashboard-shell .viewer,
+.dashboard-shell .learning,
+.dashboard-shell .resource-box,
+.profile-shell .box,
+.profile-shell .doc,
+.profile-shell .card,
+.profile-shell .panel {
+    color: var(--clinical-ink);
+    background: var(--clinical-surface);
+    border: 1px solid var(--clinical-border);
+    border-radius: var(--clinical-radius);
+    box-shadow: var(--clinical-shadow);
+}
+
+.home-hero {
+    min-height: 430px;
+    padding: clamp(28px, 4vw, 52px);
+    grid-template-columns: minmax(0, 1.1fr) minmax(240px, 0.9fr);
+    align-items: center;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 84% 48%, rgba(37, 99, 235, 0.11), transparent 33%),
+        #fff;
+}
+
+.home-copy {
+    align-content: center;
+    gap: 20px;
+}
+
+.home-copy h1,
+.dashboard-hero h1,
+.profile-shell .hero h1 {
+    font-family: "Outfit", sans-serif;
+    letter-spacing: -0.04em;
+}
+
+.home-copy h1 {
+    max-width: 560px;
+    color: var(--clinical-ink);
+    font-size: clamp(2.6rem, 4.2vw, 4.25rem);
+    line-height: 1.02;
+}
+
+.home-copy p,
+.home-copy .info-note,
+.home-copy .info-note strong {
+    color: var(--clinical-muted);
+    line-height: 1.75;
+}
+
+.home-copy .tag,
+.home-badges .tag {
+    color: #365273;
+    background: #f1f5fa;
+    border: 1px solid #e2eaf2;
+}
+
+.home-copy > .tag {
+    justify-self: start;
+    color: #1d4ed8;
+    background: #eff5ff;
+    border-color: #dbe8ff;
+}
+
+.home-visual {
+    min-height: 280px;
+    place-items: center;
+    border-radius: 18px;
+    background: radial-gradient(circle, #e6efff 0, #f2f6fc 56%, transparent 57%);
+}
+
+.home-visual .brain-center {
+    padding: 24px;
+}
+
+.home-visual .brain-svg {
+    width: clamp(150px, 18vw, 230px);
+    height: auto;
+    filter: drop-shadow(0 18px 24px rgba(37, 99, 235, 0.18));
+}
+
+.home-auth-panel {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(24px, 3vw, 38px);
+}
+
+.login-shell .panel-head h2 {
+    color: var(--clinical-ink);
+    font-family: "Outfit", sans-serif;
+    font-size: 2rem;
+}
+
+.login-shell .panel-head,
+.login-shell .muted,
+.login-shell label {
+    color: var(--clinical-muted);
+}
+
+.login-shell .form {
+    gap: 16px;
+}
+
+.login-shell .form > div {
+    gap: 7px;
+}
+
+.login-shell input,
+.login-shell select {
+    height: 48px;
+    color: var(--clinical-ink);
+    background: #fff;
+    border: 1px solid var(--clinical-border);
+    border-radius: 11px;
+    box-shadow: none;
+}
+
+.login-shell input::placeholder {
+    color: #8492a5;
+}
+
+.login-shell input:focus,
+.login-shell select:focus,
+body.dashboard-shell input:focus,
+body.dashboard-shell select:focus {
+    border-color: #84aaf8;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.login-shell .auth-switch {
+    padding: 4px;
+    border: 1px solid #e4eaf1;
+    border-radius: 12px;
+    background: #f4f7fa;
+}
+
+.login-shell .auth-btn {
+    min-height: 42px;
+    color: var(--clinical-muted);
+    border-radius: 9px;
+}
+
+.login-shell .auth-btn.active {
+    color: var(--clinical-blue);
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(27, 48, 76, 0.08);
+}
+
+.login-shell .btn,
+.dashboard-shell .btn,
+.profile-shell .btn {
+    min-height: 46px;
+    border-radius: 11px;
+    background: var(--clinical-blue);
+    box-shadow: none;
+    transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.login-shell .btn:hover,
+.dashboard-shell .btn:hover,
+.profile-shell .btn:hover {
+    transform: translateY(-1px);
+    background: #1d4ed8;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.18);
+}
+
+.home-feature-panel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding: 16px;
+}
+
+.home-feature-panel .feature-tile {
+    min-height: 132px;
+    align-content: start;
+    padding: 20px;
+    border: 1px solid #e8edf3;
+    border-radius: 14px;
+    background: #f8fafc;
+}
+
+.feature-tile .summary-label {
+    color: var(--clinical-blue);
+}
+
+.feature-tile strong {
+    color: var(--clinical-ink);
+    line-height: 1.4;
+}
+
+.feature-tile small {
+    color: var(--clinical-muted);
+    line-height: 1.6;
+}
+
+.dashboard-wrap {
+    gap: 22px;
+}
+
+.dashboard-shell .nav {
+    position: relative;
+    min-height: 76px;
+    padding: 15px 22px;
+}
+
+.dashboard-shell .brand {
+    color: var(--clinical-ink);
+    font-family: "Outfit", sans-serif;
+    font-size: 1.02rem;
+    font-weight: 700;
+}
+
+.dashboard-shell .brand .g {
+    color: var(--clinical-blue);
+}
+
+.dashboard-shell .nav-right {
+    gap: 9px;
+    margin-right: 62px;
+}
+
+.dashboard-shell .pill,
+.dashboard-shell .tag {
+    color: #455a73;
+    background: #f5f8fb;
+    border: 1px solid #e5ebf2;
+    border-radius: 999px;
+}
+
+.dashboard-shell .profile-icon,
+.profile-shell .home {
+    position: fixed;
+    top: 45px;
+    right: max(24px, calc((100vw - 1440px) / 2 + 24px));
+    z-index: 10;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #dce7f7;
+    border-radius: 12px;
+    color: var(--clinical-blue);
+    background: #eff5ff;
+    box-shadow: none;
+}
+
+.dashboard-shell .hero {
+    grid-template-columns: minmax(0, 1.2fr) minmax(180px, 0.55fr) minmax(230px, 0.68fr);
+    align-items: stretch;
+    gap: 28px;
+    margin: 0;
+    padding: clamp(28px, 4vw, 46px);
+    border-radius: 24px;
+    color: #fff;
+    background: linear-gradient(120deg, #183858, #245278);
+    box-shadow: 0 18px 42px rgba(24, 56, 88, 0.16);
+}
+
+.dashboard-hero h1 {
+    max-width: 780px;
+    margin: 0 0 14px;
+    color: #fff;
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    line-height: 1.06;
+}
+
+.dashboard-hero p {
+    max-width: 690px;
+    margin: 0;
+    color: #d5e3ef;
+    line-height: 1.75;
+}
+
+.dashboard-hero .quick {
+    margin-top: 22px;
+}
+
+.dashboard-hero .q {
+    min-width: 120px;
+    min-height: 42px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.dashboard-hero .q:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.dashboard-hero-side {
+    grid-column: 3;
+    grid-row: 1;
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 12px;
+}
+
+.dashboard-health-art {
+    grid-column: 2;
+    grid-row: 1;
+    display: grid;
+    min-width: 0;
+    place-items: center;
+}
+
+.dashboard-health-art .health-illustration {
+    width: clamp(160px, 16vw, 200px);
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 0 22px rgba(85, 214, 189, 0.28));
+    animation: icon-float 4s ease-in-out infinite;
+}
+
+.dashboard-shell .hero-note {
+    display: grid;
+    gap: 7px;
+    padding: 17px 19px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    color: var(--clinical-ink);
+    background: rgba(255, 255, 255, 0.96);
+}
+
+.dashboard-shell .hero-note .summary-label {
+    color: var(--clinical-muted);
+}
+
+.dashboard-shell .hero-note strong {
+    color: var(--clinical-ink);
+    font-size: 1.12rem;
+}
+
+.dashboard-shell .hero-note small {
+    color: var(--clinical-muted);
+}
+
+.workspace-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 20px;
+}
+
+.workspace-grid-bottom {
+    margin-top: 0;
+}
+
+.dashboard-shell .panel {
+    min-width: 0;
+    padding: clamp(20px, 2.5vw, 30px);
+    border-radius: 18px;
+}
+
+.dashboard-shell .panel h2,
+.dashboard-shell .learning h2 {
+    margin: 0 0 8px;
+    color: var(--clinical-ink);
+    font-family: "Outfit", sans-serif;
+    font-size: 1.35rem;
+}
+
+.dashboard-shell .section-copy,
+.dashboard-shell .panel .summary-label,
+.dashboard-shell .workflow-item small {
+    color: var(--clinical-muted);
+}
+
+.dashboard-shell .section-copy {
+    margin: 0 0 22px;
+    line-height: 1.65;
+}
+
+.dashboard-shell .organ-guidance {
+    display: block;
+    margin-top: 6px;
+    color: var(--clinical-muted);
+    font-size: 0.76rem;
+    line-height: 1.4;
+}
+
+.dashboard-shell .form {
+    gap: 17px;
+}
+
+.dashboard-shell .form > div {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+}
+
+.dashboard-shell .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.dashboard-shell label {
+    color: #42556d;
+    font-size: 0.84rem;
+}
+
+.dashboard-shell input,
+.dashboard-shell select {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 10px 12px;
+    color: var(--clinical-ink);
+    background: #fff;
+    border: 1px solid var(--clinical-border);
+    border-radius: 10px;
+}
+
+.dashboard-shell input[type="file"] {
+    padding: 8px;
+    background: #f8fafc;
+}
+
+.dashboard-shell .workflow-list {
+    gap: 11px;
+}
+
+.dashboard-shell .workflow-item {
+    display: grid;
+    gap: 6px;
+    padding: 16px;
+    border: 1px solid #e7edf4;
+    border-radius: 13px;
+    background: #f8fafc;
+}
+
+.dashboard-shell .workflow-item strong {
+    color: var(--clinical-ink);
+}
+
+.dashboard-shell .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.dashboard-shell .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(2.5em, auto) auto 1fr;
+    align-content: stretch;
+    min-width: 0;
+    min-height: 140px;
+    padding: 17px;
+    border: 1px solid #e7edf4;
+    border-radius: 14px;
+    background: #f8fafc;
+}
+
+.dashboard-shell .card h3 {
+    width: 100%;
+    min-height: 2.5em;
+    margin: 0;
+    color: var(--clinical-muted);
+    font-size: 0.76rem;
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+}
+
+.dashboard-shell .card .kpi {
+    margin: 0;
+    font-size: 1.35rem;
+}
+
+.dashboard-shell .card .kpi.low {
+    color: #13845b;
+}
+
+.dashboard-shell .card .kpi.mid {
+    color: #a86b05;
+}
+
+.dashboard-shell .card .kpi.high {
+    color: #be3b42;
+}
+
+.dashboard-shell .results-zone {
+    gap: 18px;
+    scroll-margin-top: 20px;
+}
+
+.dashboard-shell .diagnosis-banner {
+    gap: 12px;
+}
+
+.dashboard-shell .diagnosis-tile {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    min-width: 0;
+    padding: 19px;
+    border: 1px solid #dce6f0;
+    border-left: 3px solid var(--clinical-teal);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: var(--clinical-shadow);
+}
+
+.dashboard-shell .diagnosis-tile strong {
+    color: var(--clinical-ink);
+    overflow-wrap: anywhere;
+}
+
+.dashboard-shell .diagnosis-tile small {
+    color: var(--clinical-muted);
+    line-height: 1.5;
+}
+
+.results-layout {
+    grid-template-columns: minmax(0, 1.7fr) minmax(280px, 0.7fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.dashboard-shell .viewer {
+    min-width: 0;
+    margin: 0;
+    padding: 20px;
+}
+
+.dashboard-shell .viz-toolbar {
+    margin-bottom: 14px;
+}
+
+.dashboard-shell .graph-block {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--clinical-border);
+    border-radius: 13px;
+    background: #111e30;
+    overflow: hidden;
+    box-shadow: none;
+}
+
+.dashboard-shell .viz-stage {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--clinical-border);
+    border-radius: 16px;
+    background: #0a1220;
+    gap: 14px;
+    overflow: hidden;
+}
+
+.dashboard-shell .graph-block h3 {
+    color: var(--clinical-ink);
+}
+
+.dashboard-shell .graph-block .plotly-graph-div {
+    width: 100%;
+    max-width: 100%;
+}
+
+.dashboard-shell .summary-panel {
+    position: static;
+    gap: 12px;
+    padding: 22px;
+    border: 1px solid var(--clinical-border);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: var(--clinical-shadow);
+}
+
+.dashboard-shell .summary-stack,
+.dashboard-shell .results-sidebar {
+    display: grid;
+    gap: 12px;
+}
+
+.dashboard-shell .history-item {
+    padding: 14px;
+    border: 1px solid #e7edf4;
+    border-radius: 11px;
+    color: #465a72;
+    background: #f8fafc;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-shell .action-card {
+    display: grid;
+    gap: 10px;
+    padding: 17px;
+    border: 1px solid var(--clinical-border);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: var(--clinical-shadow);
+}
+
+.dashboard-shell .action-card label {
+    color: #42556d;
+}
+
+.dashboard-shell .action-card input {
+    color: var(--clinical-ink);
+    background: #fff;
+}
+
+.dashboard-shell .learning {
+    padding: 26px;
+}
+
+.dashboard-shell .result-resources {
+    min-width: 0;
+    margin-top: 18px;
+    padding: 18px;
+}
+
+.dashboard-shell .result-resources .resources {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.dashboard-shell .result-resources .resource-box {
+    padding: 14px;
+}
+
+@media (max-width: 720px) {
+    .dashboard-shell .result-resources .resources {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.dashboard-shell .learning > h2,
+.dashboard-shell .learning > .section-copy {
+    color: var(--clinical-ink);
+}
+
+.dashboard-shell .learning .resource-box {
+    min-width: 0;
+    padding: 18px;
+    border-radius: 14px;
+    background: #f8fafc;
+    box-shadow: none;
+}
+
+.dashboard-shell .learning .resource {
+    border-color: #e5ebf2;
+    background: #fff;
+}
+
+.dashboard-shell .learning .resource-box h3,
+.dashboard-shell .learning .resource b {
+    color: var(--clinical-ink);
+}
+
+.dashboard-shell .learning .resource small {
+    color: var(--clinical-muted);
+    line-height: 1.6;
+}
+
+.dashboard-shell .learning .resource a {
+    color: var(--clinical-blue);
+}
+
+.profile-shell .wrap {
+    width: min(1240px, calc(100% - 48px));
+    padding-top: 48px;
+}
+
+.profile-shell .top {
+    grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.7fr);
+    align-items: stretch;
+    gap: 18px;
+    margin: 0;
+    padding: 26px;
+    border-radius: var(--clinical-radius);
+    background: #fff;
+    box-shadow: var(--clinical-shadow);
+}
+
+.profile-shell .hero {
+    align-content: center;
+}
+
+.profile-shell .hero h1 {
+    color: var(--clinical-ink);
+    font-size: clamp(2rem, 3.4vw, 3rem);
+}
+
+.profile-shell .hero p,
+.profile-shell .doc p {
+    color: var(--clinical-muted);
+    line-height: 1.65;
+}
+
+.profile-shell .doc {
+    padding: 22px;
+    border-radius: 15px;
+    box-shadow: none;
+}
+
+.profile-shell .doc h3,
+.profile-shell .name,
+.profile-shell .card h4,
+.profile-shell .panel h2,
+.profile-shell .item b {
+    color: var(--clinical-ink);
+}
+
+.profile-shell .name {
+    font-size: 1.45rem;
+}
+
+.profile-shell .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.profile-shell .card {
+    min-width: 0;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+.profile-shell .card h4 {
+    margin: 0;
+    color: var(--clinical-muted);
+}
+
+.profile-shell .card .value {
+    color: var(--clinical-blue);
+}
+
+.profile-shell .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 18px;
+}
+
+.profile-shell .panel {
+    padding: 22px;
+}
+
+.profile-shell .list {
+    max-height: 420px;
+    gap: 10px;
+}
+
+.profile-shell .item {
+    padding: 14px;
+    color: #465a72;
+    background: #f8fafc;
+    border: 1px solid #e7edf4;
+    border-radius: 11px;
+    overflow-wrap: anywhere;
+}
+
+.profile-shell .tag {
+    color: #365273;
+    background: #f1f5fa;
+    border: 1px solid #e2eaf2;
+}
+
+@media (max-width: 1000px) {
+    .home-grid-main {
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 0.85fr);
+    }
+
+    .home-hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-visual {
+        min-height: 210px;
+    }
+
+    .dashboard-shell .hero {
+        grid-template-columns: minmax(0, 1.25fr) minmax(170px, 0.55fr) minmax(195px, 0.8fr);
+    }
+
+    .dashboard-hero-side {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .workspace-grid,
+    .results-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-shell .summary-panel {
+        position: static;
+    }
+
+    .profile-shell .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 720px) {
+    .login-shell .wrap,
+    .dashboard-wrap,
+    .profile-shell .wrap {
+        width: calc(100% - 28px);
+        padding: 16px 0 28px;
+        gap: 14px;
+    }
+
+    .home-shell {
+        gap: 14px;
+    }
+
+    .home-grid-main,
+    .home-hero,
+    .home-feature-panel,
+    .dashboard-shell .hero,
+    .dashboard-hero-side,
+    .workspace-grid,
+    .dashboard-shell .split,
+    .resources,
+    .profile-shell .top,
+    .profile-shell .grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-hero {
+        min-height: 0;
+        padding: 24px;
+        gap: 14px;
+    }
+
+    .home-copy h1 {
+        font-size: clamp(2.25rem, 11vw, 3.3rem);
+    }
+
+    .home-visual {
+        min-height: 160px;
+    }
+
+    .home-visual .brain-svg {
+        width: 140px;
+    }
+
+    .home-auth-panel {
+        padding: 22px;
+    }
+
+    .home-feature-panel {
+        padding: 12px;
+    }
+
+    .home-feature-panel .feature-tile {
+        min-height: 0;
+    }
+
+    .dashboard-shell .nav {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 15px;
+    }
+
+    .dashboard-shell .brand {
+        max-width: calc(100% - 48px);
+        line-height: 1.4;
+    }
+
+    .dashboard-shell .nav-right {
+        flex-wrap: wrap;
+        margin: 0;
+        padding-right: 44px;
+    }
+
+    .dashboard-shell .profile-icon {
+        top: 26px;
+        right: 28px;
+    }
+
+    .dashboard-health-art {
+        display: grid;
+        grid-column: 1;
+        grid-row: auto;
+        justify-self: center;
+    }
+
+    .dashboard-shell .hero {
+        padding: 24px;
+        gap: 20px;
+    }
+
+    .dashboard-shell .hero h1 {
+        font-size: clamp(2rem, 9vw, 2.75rem);
+    }
+
+    .dashboard-shell .panel,
+    .dashboard-shell .learning {
+        padding: 20px;
+    }
+
+    .dashboard-shell .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-shell .viz-toolbar {
+        justify-content: stretch;
+    }
+
+    .dashboard-shell .viz-toolbar .btn {
+        width: 100%;
+    }
+
+    .profile-shell .top {
+        padding: 20px;
+    }
+
+    .profile-shell .home {
+        top: 20px;
+        right: 22px;
+    }
+}
+
+@media (max-width: 420px) {
+    .dashboard-shell .cards,
+    .profile-shell .cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-shell .hero .quick {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-shell .hero .q {
+        width: 100%;
+    }
+}
+
+body.dashboard-shell .nav,
+body.dashboard-shell .panel,
+body.dashboard-shell .viewer,
+body.dashboard-shell .learning,
+body.dashboard-shell .resource-box,
+body.dashboard-shell .card,
+body.dashboard-shell .summary-card,
+body.dashboard-shell .diagnosis-tile,
+body.dashboard-shell .model-version-box {
+    color: var(--clinical-ink);
+    background: var(--clinical-surface);
+    border-color: var(--clinical-border);
+    box-shadow: var(--clinical-shadow);
+}
+
+body.dashboard-shell .nav {
+    box-shadow: 0 5px 18px rgba(27, 48, 76, 0.05);
+}
+
+body.dashboard-shell .pill,
+body.dashboard-shell .tag,
+body.dashboard-shell .hero-note,
+body.dashboard-shell .workflow-item,
+body.dashboard-shell .history-item {
+    color: #455a73;
+    background: #f5f8fb;
+    border-color: #e5ebf2;
+}
+
+body.dashboard-shell .hero-note strong,
+body.dashboard-shell .workflow-item strong,
+body.dashboard-shell .card h3,
+body.dashboard-shell .panel h2,
+body.dashboard-shell .learning h2,
+body.dashboard-shell label {
+    color: var(--clinical-ink);
+}
+
+body.dashboard-shell .hero-note small,
+body.dashboard-shell .workflow-item small,
+body.dashboard-shell .summary-label,
+body.dashboard-shell .section-copy {
+    color: var(--clinical-muted);
+}
+
+body.dashboard-shell input,
+body.dashboard-shell select {
+    color: var(--clinical-ink);
+    background: #fff;
+    border-color: var(--clinical-border);
+}
+
+body.dashboard-shell input[type="file"] {
+    background: #f8fafc;
+}
+
+body.dashboard-shell .graph-block {
+    background: #f8fafc;
+    border-color: #e3eaf2;
+}
+
+body.dashboard-shell .graph-block h3 {
+    color: var(--clinical-ink);
+}
+
+body.profile-shell .box,
+body.profile-shell .panel,
+body.profile-shell .doc,
+body.profile-shell .card,
+body.profile-shell .item,
+body.profile-shell .top {
+    color: var(--clinical-ink);
+    background: var(--clinical-surface);
+    border-color: var(--clinical-border);
+    box-shadow: var(--clinical-shadow);
+}
+
+body.profile-shell .tag,
+body.profile-shell .item {
+    color: #465a72;
+    background: #f8fafc;
+    border-color: #e7edf4;
+}
+
+body.profile-shell .hero h1,
+body.profile-shell .doc h3,
+body.profile-shell .name,
+body.profile-shell .card h4,
+body.profile-shell .card .value,
+body.profile-shell .panel h2,
+body.profile-shell .item b {
+    color: var(--clinical-ink);
+}
+
+body.profile-shell .hero p,
+body.profile-shell .doc p,
+body.profile-shell .muted {
+    color: var(--clinical-muted);
+}
+
+body.login-shell .scan-bg,
+body.login-shell .organ {
+    display: none;
+}
+
+body,
+body.login-shell,
+body.dashboard-shell,
+body.profile-shell {
+    color: var(--clinical-ink);
+    background-color: var(--clinical-canvas);
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+body.login-shell,
+body.dashboard-shell,
+body.profile-shell {
+    background-image:
+        radial-gradient(ellipse at 12% 8%, rgba(59, 130, 246, 0.14), transparent 36%),
+        radial-gradient(ellipse at 88% 90%, rgba(15, 139, 141, 0.08), transparent 34%),
+        linear-gradient(160deg, #080f1b, #0b1524 58%, #0a1220);
+}
+
+body.login-shell .home-hero,
+body.login-shell .home-auth-panel,
+body.login-shell .home-feature-panel,
+body.login-shell .feature-tile,
+body.dashboard-shell .nav,
+body.dashboard-shell .panel,
+body.dashboard-shell .viewer,
+body.dashboard-shell .learning,
+body.dashboard-shell .resource-box,
+body.dashboard-shell .action-card,
+body.profile-shell .top,
+body.profile-shell .box,
+body.profile-shell .panel,
+body.profile-shell .doc,
+body.profile-shell .card {
+    color: var(--clinical-ink);
+    background: var(--clinical-surface);
+    border-color: var(--clinical-border);
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.24);
+}
+
+body.login-shell .home-feature-panel,
+body.login-shell .feature-tile,
+body.dashboard-shell .card,
+body.dashboard-shell .workflow-item,
+body.dashboard-shell .hero-note,
+body.dashboard-shell .history-item,
+body.dashboard-shell .graph-block,
+body.dashboard-shell .learning .resource,
+body.profile-shell .item {
+    color: var(--clinical-ink);
+    background: #17263a;
+    border-color: #2a3d55;
+    box-shadow: none;
+}
+
+body.login-shell .home-copy h1,
+body.login-shell .panel-head h2,
+body.login-shell .feature-tile strong,
+body.dashboard-shell .brand,
+body.dashboard-shell .hero-note strong,
+body.dashboard-shell .workflow-item strong,
+body.dashboard-shell .panel h2,
+body.dashboard-shell .card h3,
+body.dashboard-shell .graph-block h3,
+body.dashboard-shell .learning h2,
+body.dashboard-shell .learning .resource-box h3,
+body.dashboard-shell .learning .resource b,
+body.dashboard-shell .diagnosis-tile strong,
+body.profile-shell .hero h1,
+body.profile-shell .doc h3,
+body.profile-shell .name,
+body.profile-shell .card h4,
+body.profile-shell .card .value,
+body.profile-shell .panel h2,
+body.profile-shell .item b {
+    color: #e7eef8;
+    -webkit-text-fill-color: #e7eef8;
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+body.login-shell .home-copy p,
+body.login-shell .panel-head .muted,
+body.login-shell .feature-tile small,
+body.login-shell .info-note,
+body.login-shell .info-note strong,
+body.dashboard-shell .hero p,
+body.dashboard-shell .section-copy,
+body.dashboard-shell .summary-label,
+body.dashboard-shell .hero-note small,
+body.dashboard-shell .workflow-item small,
+body.dashboard-shell .history-item,
+body.dashboard-shell .diagnosis-tile small,
+body.dashboard-shell .learning .resource small,
+body.profile-shell .hero p,
+body.profile-shell .doc p,
+body.profile-shell .muted {
+    color: var(--clinical-muted);
+}
+
+body.login-shell .tag,
+body.login-shell .home-badges .tag,
+body.dashboard-shell .pill,
+body.dashboard-shell .tag,
+body.profile-shell .tag {
+    color: #c0d4ee;
+    background: #17263a;
+    border-color: #2a3d55;
+}
+
+body.login-shell label,
+body.dashboard-shell label,
+body.dashboard-shell .action-card label {
+    color: #c5d3e5;
+}
+
+body.login-shell input,
+body.login-shell select,
+body.dashboard-shell input,
+body.dashboard-shell select,
+body.dashboard-shell .action-card input {
+    color: #e7eef8;
+    background: #0d1929;
+}
+
+body.dashboard-shell input[type="file"]::file-selector-button {
+    padding: 7px 10px;
+    color: #dceaff;
+    background: #20334d;
+    border: 1px solid #365474;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+body.dashboard-shell input[type="file"] {
+    color-scheme: dark;
+    background: #0d1929;
+    border-color: #2a3d55;
+    box-shadow: none;
+}
+
+body.dashboard-shell .file-picker-control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 6px 8px;
+    overflow: hidden;
+    color: #dceaff;
+    background: #0d1929;
+    border: 1px solid #2a3d55;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+body.dashboard-shell .file-picker-control:hover {
+    background: #13233a;
+    border-color: #55749b;
+}
+
+body.dashboard-shell .file-picker-control:focus-within {
+    border-color: #72a7ff;
+    box-shadow: 0 0 0 3px rgba(114, 167, 255, 0.2);
+}
+
+body.dashboard-shell .file-picker-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 0 10px;
+    color: #e4efff;
+    background: #20334d;
+    border: 1px solid #365474;
+    border-radius: 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+body.dashboard-shell .file-picker-value {
+    min-width: 0;
+    overflow: hidden;
+    color: #9eafc4;
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.dashboard-shell .file-picker-control .file-picker-input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    border: 0;
+    cursor: pointer;
+}
+
+body.login-shell input::placeholder,
+body.dashboard-shell input::placeholder,
+body.dashboard-shell .action-card input::placeholder {
+    color: #8294aa;
+}
+
+body.login-shell .auth-switch {
+    background: #0d1929;
+    border-color: #2a3d55;
+}
+
+body.login-shell .auth-btn {
+    color: #aebed2;
+}
+
+body.login-shell .auth-btn.active {
+    color: #dceaff;
+    background: #20334d;
+    box-shadow: inset 0 0 0 1px #365474;
+}
+
+body.login-shell .home-copy > .tag {
+    color: #9ec3ff;
+    background: #172b48;
+    border-color: #29466c;
+}
+
+body.login-shell .btn,
+body.dashboard-shell .btn,
+body.profile-shell .btn {
+    color: #f4f8ff;
+    background: #3268b7;
+}
+
+body.dashboard-shell .profile-icon,
+body.profile-shell .home {
+    color: #a7c8ff;
+    background: #17263a;
+    border-color: #2a3d55;
+}
+
+body.dashboard-shell .hero-note .summary-label,
+body.dashboard-shell .card h3,
+body.dashboard-shell .summary-label {
+    color: #9eafc4;
+}
+
+body.dashboard-shell .diagnosis-tile {
+    background: #111e30;
+    border-color: #2a3d55;
+}
+
+body.dashboard-shell .learning .resource a {
+    color: #8bb8ff;
+}
+
+.dashboard-shell .case-history-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 16px;
+    padding: 13px 14px;
+    border: 1px solid var(--clinical-border);
+    border-radius: 12px;
+    color: var(--clinical-ink);
+    background: #17263a;
+    text-decoration: none;
+    transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.dashboard-shell .case-history-link:hover {
+    border-color: #456488;
+    background: #1a2d45;
+    transform: translateY(-1px);
+}
+
+.dashboard-shell .case-history-link:focus-visible {
+    outline: 2px solid var(--clinical-blue);
+    outline-offset: 3px;
+}
+
+.dashboard-shell .case-history-link > span {
+    display: grid;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.dashboard-shell .case-history-link strong {
+    color: #e7eef8;
+    font-size: 0.88rem;
+}
+
+.dashboard-shell .case-history-link small,
+.dashboard-shell .card > small {
+    color: var(--clinical-muted);
+    font-size: 0.76rem;
+    line-height: 1.4;
+}
+
+.dashboard-shell .case-history-link .case-history-arrow {
+    color: #8bb8ff;
+}
+
+body.dashboard-shell .file-picker-control {
+    flex-wrap: wrap;
+}
+
+body.dashboard-shell .file-picker-meta {
+    flex: 1 0 100%;
+    margin-left: 3px;
+    color: #91a5bd;
+    font-size: 0.7rem;
+    font-weight: 500;
+}
+
+.dashboard-shell .viz-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.dashboard-shell .viz-hint {
+    color: var(--clinical-muted);
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+.dashboard-shell .report-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+}
+
+.dashboard-shell .report-meta > div {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--clinical-border);
+    border-radius: 12px;
+    background: #111e30;
+}
+
+.dashboard-shell .report-meta span {
+    color: var(--clinical-muted);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.dashboard-shell .report-meta strong {
+    color: var(--clinical-ink);
+    overflow-wrap: anywhere;
+}
+
+.dashboard-shell .graph-block .plotly-graph-div {
+    min-height: 420px;
+}
+
+.dashboard-shell #vizStage:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    overflow: auto;
+    padding: 22px;
+    background: #0a1220;
+}
+
+.dashboard-shell #vizStage:fullscreen .graph-block {
+    min-height: calc(100vh - 44px);
+}
+
+.processing-overlay[hidden] {
+    display: none;
+}
+
+.processing-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(7, 15, 27, 0.58);
+    backdrop-filter: blur(5px);
+}
+
+.processing-card {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    width: min(460px, 100%);
+    padding: 24px;
+    border: 1px solid #2a3d55;
+    border-radius: 18px;
+    color: #e7eef8;
+    background: #111e30;
+    box-shadow: 0 24px 70px rgba(6, 18, 36, 0.3);
+}
+
+.processing-card strong {
+    display: block;
+    font-size: 1.05rem;
+}
+
+.processing-card p {
+    margin: 6px 0 0;
+    color: #9eafc4;
+    line-height: 1.5;
+}
+
+.processing-progress {
+    height: 4px;
+    margin-top: 14px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #26374d;
+}
+
+.processing-progress span {
+    display: block;
+    width: 34%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #55d6bd, #72a7ff);
+    animation: processing-progress-slide 1.25s ease-in-out infinite alternate;
+}
+
+@keyframes processing-progress-slide {
+    from { transform: translateX(-5%); }
+    to { transform: translateX(205%); }
+}
+
+.processing-spinner {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    border: 3px solid #26374d;
+    border-top-color: #55d6bd;
+    border-radius: 50%;
+    animation: spin 750ms linear infinite;
+}
+
+@media (max-width: 720px) {
+    .dashboard-shell .viz-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .dashboard-shell .graph-block .plotly-graph-div {
+        min-height: 320px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .processing-spinner {
+        animation: none;
+    }
+
+    .processing-progress span {
+        animation: none;
+        width: 100%;
+    }
+}
+
+body.dashboard-shell select option,
+body.login-shell select option,
+select option {
+    color: #e7eef8;
+    background: #111e30;
+}
+
+body.profile-shell .hero,
+body.profile-shell .home {
+    color: var(--clinical-ink);
+}
+
+.ui-icon {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: middle;
+}
+
+.dashboard-shell .panel h2,
+.dashboard-shell .card h3,
+.dashboard-shell .hero .q,
+.dashboard-shell .panel .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.dashboard-shell .panel h2 {
+    display: flex;
+}
+
+.ui-icon.section-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--clinical-teal);
+}
+
+.ui-icon.score-icon {
+    color: #83adff;
+}
+
+.profile-icon .ui-icon {
+    width: 21px;
+    height: 21px;
+}
+
+.login-shell .home-visual {
+    background: radial-gradient(circle, rgba(68, 112, 183, 0.2) 0, rgba(22, 37, 59, 0.28) 56%, transparent 57%);
+}
+
+.login-shell .brain-svg {
+    animation: icon-float 6s ease-in-out infinite;
+}
+
+.dashboard-shell .nav {
+    animation: fade-in-up 420ms ease-out both;
+}
+
+.dashboard-shell .dashboard-hero,
+.dashboard-shell .workspace-grid > .panel,
+.dashboard-shell .results-zone,
+.dashboard-shell .learning {
+    animation: fade-in-up 520ms ease-out both;
+}
+
+.dashboard-shell .workspace-grid-top > :nth-child(2),
+.dashboard-shell .workspace-grid-bottom > :nth-child(2) {
+    animation-delay: 90ms;
+}
+
+.dashboard-shell .hero-note,
+.dashboard-shell .card,
+.dashboard-shell .workflow-item,
+.dashboard-shell .diagnosis-tile,
+.profile-shell .card,
+.profile-shell .item {
+    transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+
+.dashboard-shell .hero-note:hover,
+.dashboard-shell .card:hover,
+.dashboard-shell .workflow-item:hover,
+.dashboard-shell .diagnosis-tile:hover,
+.profile-shell .card:hover,
+.profile-shell .item:hover {
+    transform: translateY(-2px);
+    border-color: #456488;
+}
+
+button[aria-busy="true"] {
+    cursor: wait;
+    opacity: 0.88;
+}
+
+button[aria-busy="true"]::after {
+    width: 15px;
+    height: 15px;
+    content: "";
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 700ms linear infinite;
+}
+
+@keyframes fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes icon-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+.ambient-art {
+    position: fixed;
+    z-index: 0;
+    width: clamp(112px, 15vw, 210px);
+    aspect-ratio: 1;
+    color: #55d6bd;
+    opacity: 0.24;
+    pointer-events: none;
+}
+
+.ambient-art--right {
+    top: 28%;
+    right: 1.5%;
+    animation: ambient-drift 9s ease-in-out infinite;
+}
+
+.ambient-art--left {
+    top: 66%;
+    left: 1.5%;
+    width: clamp(76px, 9vw, 128px);
+    color: #72a7ff;
+    opacity: 0.2;
+    animation: ambient-drift 11s ease-in-out -3s infinite reverse;
+}
+
+.ambient-art svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 0 16px rgba(85, 214, 189, 0.18));
+}
+
+.ambient-art circle,
+.ambient-art path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ambient-art .ambient-ring {
+    opacity: 0.32;
+    stroke-dasharray: 3 8;
+}
+
+.ambient-art .ambient-orbit {
+    opacity: 0.45;
+    stroke-dasharray: 2 9;
+    transform-origin: center;
+    animation: orbit-spin 9s linear infinite;
+}
+
+.ambient-art .ambient-heart {
+    opacity: 0.62;
+    stroke-width: 1.6;
+    animation: heart-beat 3.2s ease-in-out infinite;
+    transform-origin: center;
+}
+
+.ambient-art .ambient-pulse {
+    stroke-width: 2.5;
+    stroke-dasharray: 22 78;
+    stroke-dashoffset: 100;
+    animation: pulse-draw 2.4s linear infinite;
+}
+
+.ambient-art .ambient-node {
+    fill: currentColor;
+    stroke: none;
+    animation: node-glow 2.8s ease-in-out infinite;
+}
+
+.ambient-art .ambient-cross {
+    stroke-width: 7;
+    opacity: 0.7;
+}
+
+@keyframes ambient-drift {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -14px, 0); }
+}
+
+@keyframes orbit-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes heart-beat {
+    0%, 65%, 100% { transform: scale(1); }
+    72% { transform: scale(1.08); }
+    80% { transform: scale(0.99); }
+    88% { transform: scale(1.05); }
+}
+
+@keyframes pulse-draw {
+    from { stroke-dashoffset: 100; opacity: 0.45; }
+    45% { opacity: 1; }
+    to { stroke-dashoffset: -100; opacity: 0.5; }
+}
+
+@keyframes node-glow {
+    0%, 100% { opacity: 0.48; }
+    50% { opacity: 1; }
+}
+
+@media (max-width: 760px) {
+    .ambient-art {
+        width: 88px;
+        opacity: 0.14;
+    }
+
+    .ambient-art--right {
+        top: 23%;
+        right: -20px;
+    }
+
+    .ambient-art--left {
+        top: 68%;
+        left: -22px;
+    }
+}
+
+body.dashboard-shell .ambient-art,
+body.profile-shell .ambient-art {
+    z-index: 2;
+    opacity: 0.18;
+}
+
+body.dashboard-shell .ambient-art--right,
+body.profile-shell .ambient-art--right {
+    top: 36%;
+    right: 0;
+}
+
+body.dashboard-shell .ambient-art--left,
+body.profile-shell .ambient-art--left {
+    top: 74%;
+    left: 0;
+}
+
+.health-illustration .illustration-ring,
+.health-illustration .illustration-orbit,
+.health-illustration .illustration-heart,
+.health-illustration .illustration-ecg-base,
+.health-illustration .illustration-pulse {
+    fill: none;
+    stroke: #72a7ff;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.health-illustration .illustration-ring {
+    stroke-width: 1.5;
+    stroke-dasharray: 3 8;
+    opacity: 0.42;
+}
+
+.health-illustration .illustration-orbit {
+    stroke-width: 1.5;
+    stroke-dasharray: 2 9;
+    opacity: 0.55;
+    transform-origin: center;
+    animation: orbit-spin 9s linear infinite;
+}
+
+.health-illustration .illustration-heart {
+    stroke: #6ee7cf;
+    stroke-width: 3.5;
+    animation: heart-beat 3.2s ease-in-out infinite;
+    transform-origin: center;
+}
+
+.health-illustration .illustration-pulse {
+    stroke: #b9d7ff;
+    stroke-width: 4.5;
+    stroke-dasharray: 22 78;
+    stroke-dashoffset: 100;
+    animation: pulse-draw 2.4s linear infinite;
+}
+
+.health-illustration .illustration-ecg-base {
+    stroke: #d0e5ff;
+    stroke-width: 3;
+    opacity: 0.82;
+}
+
+.health-illustration .illustration-node {
+    fill: #55d6bd;
+    animation: node-glow 2.8s ease-in-out infinite;
+}
+
+body.dashboard-shell .ambient-art--right,
+body.profile-shell .ambient-art--right {
+    width: clamp(90px, 10vw, 144px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ambient-art,
+    .ambient-art *,
+    .login-shell .brain-svg {
+        animation: none !important;
+    }
+}
+
+@media (max-width: 760px) {
+    body.dashboard-shell .ambient-art,
+    body.profile-shell .ambient-art {
+        opacity: 0.06;
+    }
+}
+
+body.dashboard-shell .learning .resource-box {
+    color: var(--clinical-ink);
+    background: #111e30;
+    border-color: #2a3d55;
+}
+
+body.dashboard-shell .learning .resource {
+    color: var(--clinical-ink);
+    background: #17263a;
+    border-color: #2a3d55;
+}
+
+body.dashboard-shell .learning .resource-box h3,
+body.dashboard-shell .learning .resource b {
+    color: #e7eef8;
+}
+
+body.dashboard-shell .learning .resource small {
+    color: var(--clinical-muted);
+}
+
+body.dashboard-shell .learning .resource a {
+    color: #8bb8ff;
+}

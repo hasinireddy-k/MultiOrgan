@@ -1,17 +1,13 @@
 import os
+
+import os
+
 import cv2
 import numpy as np
-
-VALID_EXTENSIONS = (".png", ".jpg", ".jpeg")
-MISMATCH_BLOCK_CONFIDENCE = 0.84
-
+from scan_processing.image_preprocessing import iter_scan_paths
 
 def _iter_image_paths(folder_path):
-    paths = []
-    for name in sorted(os.listdir(folder_path)):
-        if name.lower().endswith(VALID_EXTENSIONS):
-            paths.append(os.path.join(folder_path, name))
-    return paths
+    return iter_scan_paths(folder_path)
 
 
 def _sample_even(paths, max_count=16):
@@ -175,6 +171,9 @@ def _four_organ_scores(gray):
 
 
 def detect_scan_type(folder_path):
+    if not os.path.isdir(folder_path):
+        return "unknown", 0.0
+
     paths = _iter_image_paths(folder_path)
     if not paths:
         return "unknown", 0.0
@@ -217,4 +216,21 @@ def detect_scan_type(folder_path):
 
 
 def validate_scan_folder(folder_path, expected):
+    supported_organs = {"brain", "heart", "lung", "liver"}
+    expected = (expected or "").strip().lower()
+    if expected not in supported_organs:
+        return False, "Unsupported scan type. Select brain, heart, lung, or liver."
+
+    if not os.path.isdir(folder_path):
+        return False, "Scan folder does not exist."
+
+    image_paths = _iter_image_paths(folder_path)
+    if not image_paths:
+        return False, "No PNG or JPG scan images found."
+
+    if not any(cv2.imread(path, cv2.IMREAD_GRAYSCALE) is not None for path in image_paths):
+        return False, "No readable scan images found. Upload valid PNG or JPG files."
+
+    # Pixel-shape heuristics cannot reliably identify the organ or modality and
+    # can reject valid studies. The selected workflow is the source of truth.
     return True, ""

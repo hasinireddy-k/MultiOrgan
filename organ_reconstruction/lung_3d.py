@@ -1,32 +1,19 @@
-import os
-
-import cv2
 import numpy as np
 import plotly.graph_objects as go
-from scipy.ndimage import binary_closing, binary_fill_holes, binary_opening, gaussian_filter, label
+from scipy.ndimage import binary_closing, binary_fill_holes, binary_opening, label
 from skimage import measure
+from scan_processing.image_preprocessing import load_grayscale_volume
 
-VALID_EXTENSIONS = (".png", ".jpg", ".jpeg")
-MIN_CLUSTER_SIZE = 160
+MIN_CLUSTER_SIZE = 90
+MESH_DOWNSAMPLE_FACTOR = 4
 
 
 def _load_lung_volume(slice_folder):
-    slices = []
-    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
-    for file in sorted(os.listdir(slice_folder)):
-        if file.lower().endswith(VALID_EXTENSIONS):
-            img = cv2.imread(os.path.join(slice_folder, file), cv2.IMREAD_GRAYSCALE)
-            if img is None:
-                continue
-            resized = cv2.resize(img, (256, 256))
-            denoised = cv2.GaussianBlur(resized, (3, 3), 0)
-            enhanced = clahe.apply(denoised)
-            slices.append(enhanced)
-    if not slices:
-        raise ValueError("No lung slice images found.")
-    volume = np.stack(slices, axis=0).astype(np.float32)
-    volume = (volume - np.min(volume)) / (np.max(volume) - np.min(volume) + 1e-8)
-    return gaussian_filter(volume, sigma=(0.8, 1.0, 1.0))
+    return load_grayscale_volume(
+        slice_folder,
+        clahe_clip=2.0,
+        empty_message="No lung slice images found.",
+    )
 
 
 def segment_lung_and_lesion(volume):
@@ -39,12 +26,11 @@ def segment_lung_and_lesion(volume):
     lesion_raw = (volume > lesion_thresh) & organ_mask
     lesion_raw = binary_opening(lesion_raw, iterations=1)
     lesion_raw = binary_closing(lesion_raw, iterations=1)
-
     labeled, n = label(lesion_raw)
-    lesion_mask = np.zeros_like(lesion_raw)
-    for i in range(1, n + 1):
-        if np.sum(labeled == i) >= MIN_CLUSTER_SIZE:
-            lesion_mask[labeled == i] = 1
+    component_sizes = np.bincount(labeled.ravel(), minlength=n + 1)
+    keep_components = component_sizes >= MIN_CLUSTER_SIZE
+    keep_components[0] = False
+    lesion_mask = keep_components[labeled]
     return organ_mask, lesion_mask
 
 
@@ -58,14 +44,17 @@ def _add_mesh(fig, mask, color, opacity, name):
     if not np.any(mask):
         return
     try:
-        verts, faces, _, _ = measure.marching_cubes(mask.astype(np.float32), level=0)
+        factor = max(1, min(MESH_DOWNSAMPLE_FACTOR, min(mask.shape) // 2))
+        sampled_mask = np.pad(mask[::factor, ::factor, ::factor].astype(np.uint8), 1)
+        verts, faces, _, _ = measure.marching_cubes(sampled_mask, level=0.5)
     except ValueError:
         return
+    verts = (verts - 1.0) * factor
     fig.add_trace(
         go.Mesh3d(
-            x=verts[:, 0],
+            x=verts[:, 2],
             y=verts[:, 1],
-            z=verts[:, 2],
+            z=verts[:, 0],
             i=faces[:, 0],
             j=faces[:, 1],
             k=faces[:, 2],
@@ -101,19 +90,32 @@ def generate_3d_lung(slice_folder):
         severity = "High Risk"
 
     fig = go.Figure()
-    _add_mesh(fig, lung_mask, "lightcyan", 0.26, "Lung Tissue")
-    _add_mesh(fig, lesion_mask, "tomato", 0.9, "Pulmonary Abnormality")
+    _add_mesh(fig, lung_mask, "#7dd3e7", 0.58, "Lung Tissue")
+    _add_mesh(fig, lesion_mask, "tomato", 0.9, "High-intensity candidate")
     fig.update_layout(
-        title=f"3D Lung Reconstruction (Lesion Burden: {lesion_burden:.2f}%)",
+        height=560,
+        autosize=True,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#f8fafc", size=13),
+        title=f"3D Lung Surface Estimate (candidate burden: {lesion_burden:.2f}%)",
         scene=dict(
             xaxis_visible=False,
             yaxis_visible=False,
             zaxis_visible=False,
             camera=dict(eye=dict(x=1.55, y=1.32, z=1.18)),
-            bgcolor="rgb(244,250,255)",
+            bgcolor="rgb(10,18,32)",
             aspectmode="data",
         ),
-        legend=dict(orientation="h", yanchor="bottom", y=0.02, xanchor="center", x=0.5),
+        legend=dict(
+            orientation="h", yanchor="bottom", y=0.02, xanchor="center", x=0.5,
+            bgcolor="rgba(10,18,32,0.96)", bordercolor="#3a506b", borderwidth=1,
+            font=dict(color="#f8fafc", size=13),
+        ),
+        hoverlabel=dict(
+            bgcolor="#111e30", bordercolor="#72a7ff",
+            font=dict(color="#f8fafc", size=13),
+        ),
         margin=dict(l=0, r=0, t=50, b=0),
     )
     return fig, lesion_burden, severity, lesion_centroid

@@ -1,21 +1,20 @@
-import os
 import cv2
 import numpy as np
 import plotly.graph_objects as go
 from scipy.ndimage import gaussian_filter, label
 from skimage import measure
+from scan_processing.image_preprocessing import iter_scan_paths, resize_preserving_aspect
 
-VALID_EXTENSIONS = (".png", ".jpg", ".jpeg")
-MIN_CLUSTER_SIZE = 150
+MIN_CLUSTER_SIZE = 84
+MESH_DOWNSAMPLE_FACTOR = 4
 
 
 def _load_volume(folder):
     slices = []
-    for file in sorted(os.listdir(folder)):
-        if file.lower().endswith(VALID_EXTENSIONS):
-            img = cv2.imread(os.path.join(folder, file), 0)
-            if img is not None:
-                slices.append(cv2.resize(img, (256, 256)))
+    for image_path in iter_scan_paths(folder):
+        img = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+        if img is not None:
+            slices.append(resize_preserving_aspect(img))
     if not slices:
         raise ValueError("No scan slices found for progression analysis.")
     volume = np.stack(slices, axis=0).astype(np.float32)
@@ -28,10 +27,10 @@ def _segment(volume):
     lesion_thresh = np.percentile(volume[organ_mask], 98) if np.any(organ_mask) else 1.0
     lesion_raw = (volume > lesion_thresh) & organ_mask
     labeled, n = label(lesion_raw)
-    lesion_mask = np.zeros_like(lesion_raw)
-    for i in range(1, n + 1):
-        if np.sum(labeled == i) >= MIN_CLUSTER_SIZE:
-            lesion_mask[labeled == i] = 1
+    component_sizes = np.bincount(labeled.ravel(), minlength=n + 1)
+    keep_components = component_sizes >= MIN_CLUSTER_SIZE
+    keep_components[0] = False
+    lesion_mask = keep_components[labeled]
     return organ_mask, lesion_mask
 
 
@@ -54,12 +53,15 @@ def _safe_mesh(fig, mask, color, opacity, name):
     if not np.any(mask):
         return
     try:
-        verts, faces, _, _ = measure.marching_cubes(mask.astype(np.float32), level=0)
+        factor = max(1, min(MESH_DOWNSAMPLE_FACTOR, min(mask.shape) // 2))
+        sampled_mask = np.pad(mask[::factor, ::factor, ::factor].astype(np.uint8), 1)
+        verts, faces, _, _ = measure.marching_cubes(sampled_mask, level=0.5)
     except ValueError:
         return
+    verts = (verts - 1.0) * factor
     fig.add_trace(
         go.Mesh3d(
-            x=verts[:, 0], y=verts[:, 1], z=verts[:, 2],
+            x=verts[:, 2], y=verts[:, 1], z=verts[:, 0],
             i=faces[:, 0], j=faces[:, 1], k=faces[:, 2],
             color=color, opacity=opacity, name=name,
             lighting=dict(ambient=0.35, diffuse=0.8, roughness=0.35, specular=0.5),
@@ -97,14 +99,22 @@ def compare_progression(folder1, folder2):
     _safe_mesh(fig, regression, "deepskyblue", 0.82, "Regression")
 
     fig.update_layout(
+        height=560,
+        autosize=True,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#dce7f4"),
         title="Heart Progression (T1 vs T2)",
         scene=dict(
             xaxis_visible=False, yaxis_visible=False, zaxis_visible=False,
             camera=dict(eye=dict(x=1.45, y=1.3, z=1.2)),
-            bgcolor="rgb(255,247,249)",
+            bgcolor="rgb(10,18,32)",
             aspectmode="data",
         ),
-        legend=dict(orientation="h", yanchor="bottom", y=0.02, xanchor="center", x=0.5),
+        legend=dict(
+            orientation="h", yanchor="bottom", y=0.02, xanchor="center", x=0.5,
+            bgcolor="rgba(17,30,48,0.78)", font=dict(color="#dce7f4"),
+        ),
         margin=dict(l=0, r=0, t=50, b=0),
     )
 

@@ -8,5 +8,7 @@ services:
     envVars:
       - key: FLASK_SECRET_KEY
         generateValue: true
+      - key: APP_ENV
+        value: production
       - key: PYTHON_VERSION
         value: 3.11.9

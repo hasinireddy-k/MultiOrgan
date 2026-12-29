@@ -19,34 +19,20 @@
                         <p>Secure physician workspace for scan upload, disease screening, progression review, and 3D clinical visualization in one calm, structured interface.</p>
                         <div class="home-badges">
                             <span class="tag">Radiology</span>
-                            <span class="tag">HIPAA-safe</span>
+                            <span class="tag">Scan workflows</span>
                             <span class="tag">Doctor-first</span>
                         </div>
                         <div class="info-note">Demo access: <strong>doctor</strong> / <strong>doctor123</strong></div>
                     </div>
                     <div class="home-visual">
                         <div class="brain-center">
-                            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="brain-svg">
-                                <defs>
-                                    <radialGradient id="brainGrad" cx="40%" cy="40%">
-                                        <stop offset="0%" style="stop-color:#5fa8ff;stop-opacity:0.9" />
-                                        <stop offset="100%" style="stop-color:#1f66f0;stop-opacity:0.3" />
-                                    </radialGradient>
-                                    <filter id="brainGlow">
-                                        <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
-                                        <feMerge>
-                                            <feMergeNode in="coloredBlur"/>
-                                            <feMergeNode in="SourceGraphic"/>
-                                        </feMerge>
-                                    </filter>
-                                </defs>
-                                <path d="M100,30 C60,30 40,60 40,100 C40,150 70,170 100,170 C130,170 160,150 160,100 C160,60 140,30 100,30 Z" fill="url(#brainGrad)" stroke="#4f9fff" stroke-width="1.5" filter="url(#brainGlow)" opacity="0.85"/>
-                                <path d="M70,60 Q70,80 85,90" stroke="#2ea8ff" stroke-width="1.2" fill="none" opacity="0.6"/>
-                                <path d="M130,60 Q130,80 115,90" stroke="#2ea8ff" stroke-width="1.2" fill="none" opacity="0.6"/>
-                                <path d="M75,100 Q90,110 100,110" stroke="#2ea8ff" stroke-width="1" fill="none" opacity="0.5"/>
-                                <path d="M125,100 Q110,110 100,110" stroke="#2ea8ff" stroke-width="1" fill="none" opacity="0.5"/>
-                                <path d="M80,130 Q100,140 120,130" stroke="#2ea8ff" stroke-width="1.2" fill="none" opacity="0.6"/>
-                                <circle cx="100" cy="100" r="8" fill="#4f9fff" opacity="0.4"/>
+                            <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" class="brain-svg health-illustration" role="img" aria-label="Animated heart and ECG illustration">
+                                <circle class="illustration-ring" cx="120" cy="120" r="89"/>
+                                <circle class="illustration-orbit" cx="120" cy="120" r="69"/>
+                                <path class="illustration-heart" d="M120 164S62 130 62 93c0-18 13-30 29-30 13 0 23 8 29 20 6-12 16-20 29-20 16 0 29 12 29 30 0 37-58 71-58 71Z"/>
+                                <path class="illustration-ecg-base" d="M68 111h25l11-22 20 49 14-27 9 14h25"/>
+                                <path class="illustration-pulse" pathLength="100" d="M68 111h25l11-22 20 49 14-27 9 14h25"/>
+                                <circle class="illustration-node" cx="120" cy="31" r="6"/>
                             </svg>
                         </div>
                     </div>
@@ -90,7 +76,7 @@
                             <label>Password</label>
                             <input type="password" name="password" placeholder="Enter password" required>
                         </div>
-                        <button class="btn" type="submit" id="submitBtn">Secure Login</button>
+                        <button class="btn" type="submit" id="submitBtn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span class="submit-label">Secure Login</span></button>
                         {% if login_error is defined %}
                             <div class="status error">{{ login_error }}</div>
                         {% endif %}
@@ -128,6 +114,7 @@
         var modeInput = document.getElementById("authMode");
         var registerFields = document.getElementById("registerFields");
         var submitBtn = document.getElementById("submitBtn");
+        var submitLabel = submitBtn.querySelector(".submit-label");
         var registerIds = ["doctorName", "staffId", "hospitalName", "doctorEmail"];
 
         function setMode(mode) {
@@ -135,7 +122,7 @@
             buttons.forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-mode") === mode); });
             var isRegister = mode === "register";
             registerFields.style.display = isRegister ? "grid" : "none";
-            submitBtn.textContent = isRegister ? "Create Account" : "Secure Login";
+            submitLabel.textContent = isRegister ? "Create Account" : "Secure Login";
             registerIds.forEach(function (id) {
                 var el = document.getElementById(id);
                 if (!el) return;

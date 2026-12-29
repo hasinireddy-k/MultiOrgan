@@ -3,13 +3,28 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a1220" />
     <title>{% block title %}{{ app_name }}{% endblock %}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/love_canvas.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/workbench.css') }}">
 </head>
 <body class="{% block body_class %}{% endblock %}">
+    <div class="ambient-art ambient-art--right" aria-hidden="true">
+        <svg viewBox="0 0 220 220" role="presentation">
+            <circle class="ambient-ring" cx="110" cy="110" r="82" />
+            <circle class="ambient-orbit" cx="110" cy="110" r="64" />
+            <path class="ambient-heart" d="M110 153S52 119 52 82c0-18 13-30 29-30 13 0 23 8 29 20 6-12 16-20 29-20 16 0 29 12 29 30 0 37-58 71-58 71Z" />
+            <path class="ambient-pulse" pathLength="100" d="M59 103h25l11-21 19 47 13-26 9 13h25" />
+            <circle class="ambient-node" cx="110" cy="28" r="6" />
+        </svg>
+    </div>
+    <div class="ambient-art ambient-art--left" aria-hidden="true">
+        <svg viewBox="0 0 160 160" role="presentation">
+            <circle class="ambient-ring" cx="80" cy="80" r="61" />
+            <path class="ambient-cross" d="M80 48v64M48 80h64" />
+            <circle class="ambient-node" cx="80" cy="19" r="5" />
+        </svg>
+    </div>
     {% block content %}{% endblock %}
     {% block scripts %}{% endblock %}
 </body>

@@ -44,16 +44,24 @@ def compare_lung_progression(folder_t1, folder_t2):
     _add_mesh(fig, growth_mask, "limegreen", 0.9, "New Growth")
     _add_mesh(fig, regression_mask, "deepskyblue", 0.84, "Regression")
     fig.update_layout(
+        height=560,
+        autosize=True,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#dce7f4"),
         title="Lung Disease Progression (T1 vs T2)",
         scene=dict(
             xaxis_visible=False,
             yaxis_visible=False,
             zaxis_visible=False,
             camera=dict(eye=dict(x=1.52, y=1.3, z=1.18)),
-            bgcolor="rgb(244,250,255)",
+            bgcolor="rgb(10,18,32)",
             aspectmode="data",
         ),
-        legend=dict(orientation="h", yanchor="bottom", y=0.02, xanchor="center", x=0.5),
+        legend=dict(
+            orientation="h", yanchor="bottom", y=0.02, xanchor="center", x=0.5,
+            bgcolor="rgba(17,30,48,0.78)", font=dict(color="#dce7f4"),
+        ),
         margin=dict(l=0, r=0, t=50, b=0),
     )
     return fig, {

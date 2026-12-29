@@ -76,15 +76,24 @@ python app.py
 
 Open the local address printed by Flask in the terminal.
 
+## Render deployment
+
+The included `render.yaml` defines the web service. Production mode disables the local demo login; create an account with the Register option after deployment. The free service uses an ephemeral filesystem, so uploaded scans and the JSON case registry are not durable and may be lost after a restart or redeploy. Do not use it for real patient data.
+
 ## Model and data setup
 
 Some analysis paths depend on local datasets or trained checkpoints. Review the scripts under `models/` and the expected dataset layout before running training. Do not assume that a checkpoint is present simply because a model path is referenced in the code.
+
+The `*_best_model.keras` files referenced by the training scripts are not included in this repository. The current 3D surfaces are made from intensity-threshold masks, and the fallback scores are heuristics; they are not validated organ or lesion segmentations. A 2D classifier checkpoint cannot provide the voxel masks needed for a reliable 3D surface. For proper pretrained segmentation, provide a volumetric NIfTI or complete DICOM series with its geometry, then configure a modality- and target-matched segmentation model. PNG/JPG slice stacks do not carry enough spacing/orientation metadata for physically accurate 3D measurements.
+
+The web analysis route accepts PNG/JPG slices from image datasets without requiring a CT/MRI selector. It currently uses unvalidated image-processing heuristics because compatible pretrained classifiers are not bundled. Findings and scores can be wrong and must not be used for diagnosis or treatment decisions. Exploratory reconstruction and progression outputs are also unvalidated.
 
 Never commit private patient data, credentials, local uploads, or large datasets unless redistribution is permitted. Use synthetic or properly de-identified samples for demonstrations.
 
 ## Security and privacy
 
-- Do not use hard-coded demo credentials for a public deployment.
+- Production mode disables the local demo credentials; use registered accounts instead.
+- New account passwords are hashed, and legacy plaintext passwords are upgraded after successful login.
 - Store secrets in environment variables and keep them out of Git.
 - Restrict access to uploaded scans and generated reports.
 - Define retention and deletion behavior before handling real user data.

@@ -10,7 +10,9 @@
     <div class="particle lungs"></div>
     <div class="particle liver"></div>
 </div>
-<a class="profile-icon" href="/profile" title="Profile">P</a>
+<a class="profile-icon" href="/profile" title="Profile" aria-label="Open profile">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.4 3.2-5 7-5s6.3 1.6 7 5"/></svg>
+</a>
 <div class="wrap dashboard-wrap">
     <div class="nav">
         <div class="brand"><span class="g">{{ app_name }}</span> Clinical Companion</div>
@@ -22,13 +24,23 @@
 
     <div class="hero dashboard-hero">
         <div>
-            <h1>Transform Routine Scans Into Clinical Insight</h1>
-            <p>Move through the workspace in a simple clinical order: upload scans, compare progression, then review disease findings and 3D output.</p>
+            <h1>Scan Analysis &amp; 3D Viewer</h1>
+            <p>Upload ordered slices, compare two studies, and inspect the reconstructed surface alongside its method and estimates.</p>
             <div class="quick">
-                <a class="q orange" href="#intake">Diagnosis</a>
-                <a class="q green" href="#progression">Progression</a>
-                <a class="q blue" href="#results">Results</a>
+                <a class="q orange" href="#intake"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>Diagnosis</a>
+                <a class="q green" href="#progression"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 16 5-5 4 3 7-8"/><path d="M15 6h5v5"/></svg>Progression</a>
+                <a class="q blue" href="#results"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v6h5M10 14h6M10 17h6"/></svg>Results</a>
             </div>
+        </div>
+        <div class="dashboard-health-art" aria-hidden="true">
+            <svg class="health-illustration" viewBox="0 0 240 240" role="presentation">
+                <circle class="illustration-ring" cx="120" cy="120" r="89"/>
+                <circle class="illustration-orbit" cx="120" cy="120" r="69"/>
+                <path class="illustration-heart" d="M120 164S62 130 62 93c0-18 13-30 29-30 13 0 23 8 29 20 6-12 16-20 29-20 16 0 29 12 29 30 0 37-58 71-58 71Z"/>
+                <path class="illustration-ecg-base" d="M68 111h25l11-22 20 49 14-27 9 14h25"/>
+                <path class="illustration-pulse" pathLength="100" d="M68 111h25l11-22 20 49 14-27 9 14h25"/>
+                <circle class="illustration-node" cx="120" cy="31" r="6"/>
+            </svg>
         </div>
         <div class="dashboard-hero-side">
             <div class="hero-note">
@@ -46,9 +58,9 @@
 
     <div class="workspace-grid workspace-grid-top">
         <div class="panel" id="intake">
-            <h2>Unified Disease Intake</h2>
-            <p class="section-copy">Start here. Upload diagnostic scans, choose the organ type, and run the primary analysis.</p>
-            <form class="form" action="/analyze" method="post" enctype="multipart/form-data">
+            <h2><svg class="ui-icon section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16v13H4zM8 7V4h8v3M8 12h8M8 16h5"/></svg>Unified Disease Intake</h2>
+            <p class="section-copy">Choose one organ, then add its ordered PNG or JPG slices. The 3D view uses image pixels and does not have scanner spacing metadata.</p>
+            <form class="form" action="/analyze" method="post" enctype="multipart/form-data" data-loading-text="Analyzing scans...">
                 <div class="split">
                     <div><label>Patient Name</label><input type="text" name="patient_name" required></div>
                     <div>
@@ -59,6 +71,7 @@
                             <option value="lung" {% if selected_disease == 'lung' %}selected{% endif %}>Lung</option>
                             <option value="liver" {% if selected_disease == 'liver' %}selected{% endif %}>Liver</option>
                         </select>
+                        <small class="organ-guidance" id="organGuidance" aria-live="polite">Choose the organ that matches your image dataset.</small>
                     </div>
                 </div>
                 <div class="split">
@@ -69,21 +82,29 @@
                             <option value="recovered">Recovered</option>
                         </select>
                     </div>
-                    <div><label>Files</label><input type="file" name="disease_files" multiple required></div>
+                    <div>
+                        <label>Files</label>
+                        <label class="file-picker-control" for="diseaseFiles">
+                            <span class="file-picker-action">Select scan files</span>
+                            <span class="file-picker-value" aria-live="polite">No files selected</span>
+                            <small class="file-picker-meta" aria-live="polite">PNG/JPG · up to 256 MB per request</small>
+                            <input class="file-picker-input" id="diseaseFiles" type="file" name="disease_files" accept=".png,.jpg,.jpeg" multiple required>
+                        </label>
+                    </div>
                 </div>
-                <button class="btn" type="submit">Run AI Diagnosis</button>
+                <button class="btn" type="submit">Analyze Scan</button>
                 {% if result_error is defined %}<div class="status error">{{ result_error }}</div>{% endif %}
             </form>
         </div>
 
         <div class="panel workflow-panel">
-            <h2>Workspace Snapshot</h2>
-            <p class="section-copy">A quick view of what this dashboard helps you do before you review the output below.</p>
+            <h2><svg class="ui-icon section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4l3 2"/></svg>Workspace Snapshot</h2>
+            <p class="section-copy">Track each step from upload to review.</p>
             <div class="workflow-list">
                 <div class="workflow-item">
                     <span class="summary-label">Step 1</span>
                     <strong>Upload scans</strong>
-                    <small>Run AI diagnosis for one organ at a time.</small>
+                    <small>Run analysis for one organ at a time.</small>
                 </div>
                 <div class="workflow-item">
                     <span class="summary-label">Step 2</span>
@@ -93,22 +114,27 @@
                 <div class="workflow-item">
                     <span class="summary-label">Step 3</span>
                     <strong>Review findings</strong>
-                    <small>See disease name, growth percentage, and export-ready results.</small>
+                    <small>Review estimates, reconstruction method, and an exportable summary.</small>
                 </div>
             </div>
+            <a class="case-history-link" href="/profile#recent-cases">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h6l2 2h8v13H4z"/><path d="M8 12h8M8 16h5"/></svg>
+                <span><strong>Recent cases</strong><small>View them in your Case Intelligence Profile.</small></span>
+                <svg class="ui-icon case-history-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
         </div>
     </div>
 
     <div class="workspace-grid workspace-grid-bottom">
         <div class="panel" id="progression">
-            <h2>Progression Studio</h2>
-            <p class="section-copy">Compare T1 and T2 scan sets and review change over a clinical interval.</p>
-            <form class="form" action="/progression/run" method="post" enctype="multipart/form-data">
+            <h2><svg class="ui-icon section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 2 5-6M16 7h3v3"/></svg>Progression Studio</h2>
+            <p class="section-copy">Compare matching T1 and T2 slice stacks. Keep orientation and slice ordering consistent; this prototype does not register studies.</p>
+            <form class="form" action="/progression/run" method="post" enctype="multipart/form-data" data-loading-text="Comparing scans...">
                 <div class="split">
                     <div><label>Patient Name</label><input type="text" name="progression_patient_name" required></div>
                     <div>
                         <label>Progression Type</label>
-                        <select name="progression_disease_type" required>
+                        <select name="progression_disease_type" id="progressionDiseaseType" required>
                             <option value="heart" {% if progression_selected_disease == 'heart' %}selected{% endif %}>Heart</option>
                             <option value="brain" {% if progression_selected_disease == 'brain' %}selected{% endif %}>Brain</option>
                             <option value="lung" {% if progression_selected_disease == 'lung' %}selected{% endif %}>Lung</option>
@@ -121,29 +147,101 @@
                     <div><label>Interval Value (Optional, Brain)</label><input type="number" name="interval_value" min="1" value="1"></div>
                 </div>
                 <div class="split">
-                    <div><label>T1 Files</label><input type="file" name="t1_files" multiple required></div>
-                    <div><label>T2 Files</label><input type="file" name="t2_files" multiple required></div>
+                    <div>
+                        <label>T1 Files</label>
+                        <label class="file-picker-control" for="t1Files">
+                            <span class="file-picker-action">Select T1 files</span>
+                            <span class="file-picker-value" aria-live="polite">No files selected</span>
+                            <small class="file-picker-meta" aria-live="polite">PNG/JPG slices</small>
+                            <input class="file-picker-input" id="t1Files" type="file" name="t1_files" accept=".png,.jpg,.jpeg" multiple required>
+                        </label>
+                    </div>
+                    <div>
+                        <label>T2 Files</label>
+                        <label class="file-picker-control" for="t2Files">
+                            <span class="file-picker-action">Select T2 files</span>
+                            <span class="file-picker-value" aria-live="polite">No files selected</span>
+                            <small class="file-picker-meta" aria-live="polite">PNG/JPG slices</small>
+                            <input class="file-picker-input" id="t2Files" type="file" name="t2_files" accept=".png,.jpg,.jpeg" multiple required>
+                        </label>
+                    </div>
                 </div>
-                <div><label>Interval Unit (Optional, Brain)</label><select name="interval_unit"><option value="week">Week(s)</option><option value="month">Month(s)</option></select></div>
-                <button class="btn" type="submit">Run Progression</button>
+                <div class="brain-interval" id="progressionBrainInterval"><label>Interval Unit (Brain)</label><select name="interval_unit"><option value="week">Week(s)</option><option value="month">Month(s)</option></select></div>
+                <button class="btn" type="submit"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 16 5-5 4 3 7-8"/><path d="M15 6h5v5"/></svg>Run Progression</button>
                 {% if progression_error is defined %}<div class="status error">{{ progression_error }}</div>{% endif %}
             </form>
         </div>
 
         <div class="panel">
-            <h2>Insight Cards</h2>
-            <p class="section-copy">Risk indicators update after diagnosis or progression analysis completes.</p>
+            <h2><svg class="ui-icon section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18h6M10 22h4M8.2 14.5a6 6 0 1 1 7.6 0c-.9.7-1.3 1.4-1.3 2.5h-5c0-1.1-.4-1.8-1.3-2.5Z"/></svg>Insight Cards</h2>
+            <p class="section-copy">Current-run estimates. A dash means that organ has not been analyzed in this run.</p>
             <div class="cards">
-                <div class="card"><h3>Heart Risk Score</h3><div class="kpi {% if heart_tumor_percentage is defined and heart_tumor_percentage > 60 %}high{% elif heart_tumor_percentage is defined and heart_tumor_percentage > 35 %}mid{% else %}low{% endif %}">{% if heart_tumor_percentage is defined %}{{ heart_tumor_percentage }} / 100{% else %}No Data{% endif %}</div></div>
-                <div class="card"><h3>Brain Risk Score</h3><div class="kpi {% if brain_risk_score is defined and brain_risk_score > 60 %}high{% elif brain_risk_score is defined and brain_risk_score > 35 %}mid{% else %}low{% endif %}">{% if brain_risk_score is defined %}{{ brain_risk_score }} / 100{% else %}No Data{% endif %}</div></div>
-                <div class="card"><h3>Lung Risk Score</h3><div class="kpi {% if lung_risk_score is defined and lung_risk_score > 60 %}high{% elif lung_risk_score is defined and lung_risk_score > 35 %}mid{% else %}low{% endif %}">{% if lung_risk_score is defined %}{{ lung_risk_score }} / 100{% else %}No Data{% endif %}</div></div>
-                <div class="card"><h3>Liver Risk Score</h3><div class="kpi {% if liver_risk_score is defined and liver_risk_score > 60 %}high{% elif liver_risk_score is defined and liver_risk_score > 35 %}mid{% else %}low{% endif %}">{% if liver_risk_score is defined %}{{ liver_risk_score }} / 100{% else %}No Data{% endif %}</div></div>
+                <div class="card"><h3>Heart · burden estimate</h3><div class="kpi {% if heart_tumor_percentage is defined and heart_tumor_percentage > 6 %}high{% elif heart_tumor_percentage is defined and heart_tumor_percentage > 2 %}mid{% else %}low{% endif %}">{% if heart_tumor_percentage is defined %}{{ heart_tumor_percentage }}%{% else %}—{% endif %}</div><small>Image-threshold estimate</small></div>
+                <div class="card"><h3><svg class="ui-icon score-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3c-1.5 0-2.5 1-2.5 2.5-1.8-.8-3.8.3-3.8 2.3-1.7 1-1.7 3.2-.3 4.5-1 1.8.2 4 2.2 4.1.1 2.1 2.1 3.2 4.4 2.2ZM12 3c1.5 0 2.5 1 2.5 2.5 1.8-.8 3.8.3 3.8 2.3 1.7 1 1.7 3.2.3 4.5 1 1.8-.2 4-2.2 4.1-.1 2.1-2.1 3.2-4.4 2.2ZM12 5v14"/></svg>Brain &middot; burden estimate</h3><div class="kpi {% if brain_tumor_burden is defined and brain_tumor_burden > 6 %}high{% elif brain_tumor_burden is defined and brain_tumor_burden > 2 %}mid{% else %}low{% endif %}">{% if brain_tumor_burden is defined %}{{ brain_tumor_burden }}%{% else %}&mdash;{% endif %}</div></div>
+                <div class="card"><h3><svg class="ui-icon score-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18M12 5C7 2 4 5 4 9s3 6 8 5M12 5c5-3 8 0 8 4s-3 6-8 5"/></svg>Lung &middot; heuristic score</h3><div class="kpi {% if lung_risk_score is defined and lung_risk_score > 60 %}high{% elif lung_risk_score is defined and lung_risk_score > 35 %}mid{% else %}low{% endif %}">{% if lung_risk_score is defined %}{{ lung_risk_score }} / 100{% else %}&mdash;{% endif %}</div></div>
+                <div class="card"><h3><svg class="ui-icon score-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v6c0 4.2 2.8 7.4 7 9 4.2-1.6 7-4.8 7-9V6l-7-3Z"/><path d="M9 12h6M12 9v6"/></svg>Liver &middot; heuristic score</h3><div class="kpi {% if liver_risk_score is defined and liver_risk_score > 60 %}high{% elif liver_risk_score is defined and liver_risk_score > 35 %}mid{% else %}low{% endif %}">{% if liver_risk_score is defined %}{{ liver_risk_score }} / 100{% else %}&mdash;{% endif %}</div></div>
             </div>
         </div>
     </div>
 
     {% set has_output = heart_graph_html or brain_graph_html or lung_graph_html or liver_graph_html or heart_progression_graph_html or brain_progression_graph_html or lung_progression_graph_html or liver_progression_graph_html %}
+    {% set recommendation_topic = '' %}
+    {% set recommendation_query = '' %}
+    {% if brain_disease_name %}
+        {% set recommendation_topic = brain_disease_name %}
+        {% if brain_disease_name == 'Brain Tumor' %}
+            {% set recommendation_query = 'brain tumor MRI radiology educational videos' %}
+        {% else %}
+            {% set recommendation_query = 'normal brain MRI radiology educational videos' %}
+        {% endif %}
+    {% elif heart_disease_name %}
+        {% set recommendation_topic = heart_disease_name %}
+        {% if heart_disease_name == 'Cardiac Tumor / Lesion' %}
+            {% set recommendation_query = 'cardiac lesion imaging radiology educational videos' %}
+        {% else %}
+            {% set recommendation_query = 'normal cardiac imaging educational videos' %}
+        {% endif %}
+    {% elif lung_disease_name %}
+        {% set recommendation_topic = lung_disease_name %}
+        {% if lung_disease_name == 'Pulmonary Nodule / Lung Lesion' %}
+            {% set recommendation_query = 'pulmonary nodule chest CT educational videos' %}
+        {% else %}
+            {% set recommendation_query = 'normal chest CT radiology educational videos' %}
+        {% endif %}
+    {% elif liver_disease_name %}
+        {% set recommendation_topic = liver_disease_name %}
+        {% if liver_disease_name == 'Hepatic Lesion / Liver Tumor' %}
+            {% set recommendation_query = 'hepatic lesion liver imaging educational videos' %}
+        {% else %}
+            {% set recommendation_query = 'normal liver imaging educational videos' %}
+        {% endif %}
+    {% elif brain_relative_growth is defined %}
+        {% set recommendation_topic = 'Brain progression' %}
+        {% set recommendation_query = 'brain MRI tumor progression educational videos' %}
+    {% elif heart_relative_growth is defined %}
+        {% set recommendation_topic = 'Heart progression' %}
+        {% set recommendation_query = 'cardiac imaging progression educational videos' %}
+    {% elif lung_relative_growth is defined %}
+        {% set recommendation_topic = 'Lung progression' %}
+        {% set recommendation_query = 'lung CT nodule progression educational videos' %}
+    {% elif liver_relative_growth is defined %}
+        {% set recommendation_topic = 'Liver progression' %}
+        {% set recommendation_query = 'liver lesion progression imaging educational videos' %}
+    {% endif %}
     <div id="results" class="results-zone">
+        {% if analysis_patient_name or scan_slice_count is defined %}
+        <div class="report-meta" aria-label="Analysis details">
+            {% if analysis_patient_name %}
+            <div><span>Patient</span><strong>{{ analysis_patient_name }}</strong></div>
+            {% endif %}
+            {% if selected_disease %}
+            <div><span>Organ</span><strong>{{ selected_disease|capitalize }}</strong></div>
+            {% endif %}
+            {% if scan_slice_count is defined %}
+            <div><span>Input stack</span><strong>{{ scan_slice_count }} slices · {{ scan_input_mb }} MB</strong></div>
+            {% endif %}
+        </div>
+        {% endif %}
         {% if heart_disease_name or brain_disease_name or lung_disease_name or liver_disease_name or heart_relative_growth is defined or brain_relative_growth is defined or lung_relative_growth is defined or liver_relative_growth is defined %}
         <div class="diagnosis-banner">
             {% if heart_disease_name %}
@@ -206,16 +304,18 @@
         {% endif %}
 
         {% if has_output %}
+        <script src="{{ url_for('plotly_js') }}"></script>
         <div class="results-layout">
             <div class="viewer viewer-main">
                 <div class="viz-toolbar">
                     <button class="btn" type="button" id="fullscreenBtn">Full Screen Output</button>
+                    <span class="viz-hint">Drag to rotate · scroll to zoom · use the plot controls to reset</span>
                 </div>
                 <div class="viz-stage" id="vizStage">
-                    {% if heart_graph_html %}<div class="graph-block"><h3>Heart 2D-to-3D Reconstruction</h3>{{ heart_graph_html|safe }}</div>{% endif %}
-                    {% if brain_graph_html %}<div class="graph-block"><h3>Brain 2D-to-3D Reconstruction</h3>{{ brain_graph_html|safe }}</div>{% endif %}
-                    {% if lung_graph_html %}<div class="graph-block"><h3>Lung 2D-to-3D Reconstruction</h3>{{ lung_graph_html|safe }}</div>{% endif %}
-                    {% if liver_graph_html %}<div class="graph-block"><h3>Liver 2D-to-3D Reconstruction</h3>{{ liver_graph_html|safe }}</div>{% endif %}
+                    {% if heart_graph_html %}<div class="graph-block"><h3>Heart surface estimate</h3>{{ heart_graph_html|safe }}</div>{% endif %}
+                    {% if brain_graph_html %}<div class="graph-block"><h3>Brain surface estimate</h3>{{ brain_graph_html|safe }}</div>{% endif %}
+                    {% if lung_graph_html %}<div class="graph-block"><h3>Lung surface estimate</h3>{{ lung_graph_html|safe }}</div>{% endif %}
+                    {% if liver_graph_html %}<div class="graph-block"><h3>Liver surface estimate</h3>{{ liver_graph_html|safe }}</div>{% endif %}
                     {% if heart_progression_graph_html %}<div class="graph-block"><h3>Heart Disease Progression 3D View</h3>{{ heart_progression_graph_html|safe }}</div>{% endif %}
                     {% if brain_progression_graph_html %}<div class="graph-block"><h3>Brain Disease Progression 3D View</h3>{{ brain_progression_graph_html|safe }}</div>{% endif %}
                     {% if lung_progression_graph_html %}<div class="graph-block"><h3>Lung Disease Progression 3D View</h3>{{ lung_progression_graph_html|safe }}</div>{% endif %}
@@ -226,15 +326,16 @@
             <aside class="results-sidebar">
                 <div class="panel summary-panel">
                     <h2>Output Summary</h2>
+                    <p class="section-copy">Experimental estimates from image-processing heuristics; these scores are not clinically validated.</p>
                     <div class="summary-stack">
-                        {% if heart_tumor_percentage is defined %}<div class="history-item"><div><b>Detected Condition:</b> {{ heart_disease_name }}</div><div><b>Severity / Risk:</b> {{ heart_severity }}</div><div><b>Growth %:</b> {{ heart_growth_percentage }} %</div></div>{% endif %}
-                        {% if brain_prediction is defined %}<div class="history-item"><div><b>Detected Condition:</b> {{ brain_disease_name }}</div><div><b>Severity / Risk:</b> {{ brain_severity }}</div><div><b>Growth %:</b> {{ brain_growth_percentage }} %</div></div>{% endif %}
-                        {% if lung_prediction is defined %}<div class="history-item"><div><b>Detected Condition:</b> {{ lung_disease_name }}</div><div><b>Severity / Risk:</b> {{ lung_severity }}</div><div><b>Risk Score:</b> {{ lung_risk_score }} / 100</div><div><b>Growth %:</b> {{ lung_growth_percentage }} %</div></div>{% endif %}
-                        {% if liver_prediction is defined %}<div class="history-item"><div><b>Detected Condition:</b> {{ liver_disease_name }}</div><div><b>Severity / Risk:</b> {{ liver_severity }}</div><div><b>Risk Score:</b> {{ liver_risk_score }} / 100</div><div><b>Growth %:</b> {{ liver_growth_percentage }} %</div></div>{% endif %}
-                        {% if heart_relative_growth is defined %}<div class="history-item"><div><b>Progression Condition:</b> {{ heart_progression_disease_type }}</div><div><b>Severity / Risk:</b> {{ heart_progression_severity }}</div><div><b>Growth:</b> {{ heart_absolute_growth }}</div><div><b>Growth %:</b> {{ heart_relative_growth }} %</div></div>{% endif %}
-                        {% if brain_relative_growth is defined %}<div class="history-item"><div><b>Progression Condition:</b> {{ brain_progression_disease_type }}</div><div><b>Severity / Risk:</b> {{ brain_progression_severity }}</div><div><b>Growth:</b> {{ brain_absolute_growth }}</div><div><b>Growth %:</b> {{ brain_relative_growth }} %</div></div>{% endif %}
-                        {% if lung_relative_growth is defined %}<div class="history-item"><div><b>Progression Condition:</b> {{ lung_progression_disease_type }}</div><div><b>Severity / Risk:</b> {{ lung_progression_severity }}</div><div><b>Growth:</b> {{ lung_absolute_growth }}</div><div><b>Growth %:</b> {{ lung_relative_growth }} %</div></div>{% endif %}
-                        {% if liver_relative_growth is defined %}<div class="history-item"><div><b>Progression Condition:</b> {{ liver_progression_disease_type }}</div><div><b>Severity / Risk:</b> {{ liver_progression_severity }}</div><div><b>Growth:</b> {{ liver_absolute_growth }}</div><div><b>Growth %:</b> {{ liver_relative_growth }} %</div></div>{% endif %}
+                        {% if heart_tumor_percentage is defined %}<div class="history-item"><div><b>Finding:</b> {{ heart_disease_name }}</div><div><b>Estimated severity:</b> {{ heart_severity }}</div><div><b>Estimated burden:</b> {{ heart_growth_percentage }} %</div><div><b>Method:</b> {{ heart_model_method }}</div></div>{% endif %}
+                        {% if brain_prediction is defined %}<div class="history-item"><div><b>Finding:</b> {{ brain_disease_name }}</div><div><b>Estimated severity:</b> {{ brain_severity }}</div><div><b>Estimated burden:</b> {{ brain_growth_percentage }} %</div><div><b>Uncalibrated score:</b> {{ brain_confidence }} %</div><div><b>Method:</b> {{ brain_model_method }}</div></div>{% endif %}
+                        {% if lung_prediction is defined %}<div class="history-item"><div><b>Finding:</b> {{ lung_disease_name }}</div><div><b>Estimated severity:</b> {{ lung_severity }}</div><div><b>Uncalibrated score:</b> {{ lung_risk_score }} / 100</div><div><b>Estimated burden:</b> {{ lung_growth_percentage }} %</div><div><b>Method:</b> {{ lung_model_method }}</div></div>{% endif %}
+                        {% if liver_prediction is defined %}<div class="history-item"><div><b>Finding:</b> {{ liver_disease_name }}</div><div><b>Estimated severity:</b> {{ liver_severity }}</div><div><b>Uncalibrated score:</b> {{ liver_risk_score }} / 100</div><div><b>Estimated burden:</b> {{ liver_growth_percentage }} %</div><div><b>Method:</b> {{ liver_model_method }}</div></div>{% endif %}
+                        {% if heart_relative_growth is defined %}<div class="history-item"><div><b>Progression comparison:</b> {{ heart_progression_disease_type }}</div><div><b>Severity / Risk:</b> {{ heart_progression_severity }}</div><div><b>Growth:</b> {{ heart_absolute_growth }}</div><div><b>Growth %:</b> {{ heart_relative_growth }} %</div><div><b>Method:</b> {{ heart_progression_model_method }}</div></div>{% endif %}
+                        {% if brain_relative_growth is defined %}<div class="history-item"><div><b>Progression comparison:</b> {{ brain_progression_disease_type }}</div><div><b>Severity / Risk:</b> {{ brain_progression_severity }}</div><div><b>Growth:</b> {{ brain_absolute_growth }}</div><div><b>Growth %:</b> {{ brain_relative_growth }} %</div><div><b>Method:</b> {{ brain_progression_model_method }}</div></div>{% endif %}
+                        {% if lung_relative_growth is defined %}<div class="history-item"><div><b>Progression comparison:</b> {{ lung_progression_disease_type }}</div><div><b>Severity / Risk:</b> {{ lung_progression_severity }}</div><div><b>Growth:</b> {{ lung_absolute_growth }}</div><div><b>Growth %:</b> {{ lung_relative_growth }} %</div><div><b>Method:</b> {{ lung_progression_model_method }}</div></div>{% endif %}
+                        {% if liver_relative_growth is defined %}<div class="history-item"><div><b>Progression comparison:</b> {{ liver_progression_disease_type }}</div><div><b>Severity / Risk:</b> {{ liver_progression_severity }}</div><div><b>Growth:</b> {{ liver_absolute_growth }}</div><div><b>Growth %:</b> {{ liver_relative_growth }} %</div><div><b>Method:</b> {{ liver_progression_model_method }}</div></div>{% endif %}
                     </div>
                 </div>
 
@@ -253,30 +354,45 @@
                 </div>
             </aside>
         </div>
+        {% if recommendation_topic %}
+        <div class="learning result-resources" id="learning">
+            <h2>Related Resources: {{ recommendation_topic }}</h2>
+            <p class="section-copy">Educational material related to this result; not medical advice.</p>
+            <div class="resources">
+                <div class="resource-box">
+                    <h3>Related Videos</h3>
+                    <div class="resource-list">
+                        <div class="resource">
+                            <b>{{ recommendation_topic }} imaging overview</b>
+                            <a href="https://www.youtube.com/results?search_query={{ recommendation_query|urlencode }}" target="_blank" rel="noopener noreferrer">Browse educational videos</a>
+                            <small>Opens video search results for this finding.</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="resource-box">
+                    <h3>Research Papers</h3>
+                    <div class="resource-list">
+                        <div class="resource">
+                            <b>Related medical literature</b>
+                            <a href="https://pubmed.ncbi.nlm.nih.gov/?term={{ recommendation_query|replace(' educational videos', '')|urlencode }}" target="_blank" rel="noopener noreferrer">Search PubMed</a>
+                            <small>Browse publications related to {{ recommendation_topic }}.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
         {% endif %}
     </div>
 
-    <div class="learning learning-full" id="learning">
-        <h2>Related Videos & Books</h2>
-        <p class="section-copy">Supporting learning material for imaging interpretation and 3D reconstruction review.</p>
-        <div class="resources">
-            <div class="resource-box">
-                <h3>Curated Videos</h3>
-                <div class="resource-list">
-                    <div class="resource"><b>3D Radiology Reconstruction Masterclass</b><br><a href="https://www.youtube.com/results?search_query=radiology+3d+reconstruction+tutorial">Watch videos</a><small>Why watch: sharpens scan-to-model interpretation and contour understanding.</small></div>
-                    <div class="resource"><b>Brain MRI Tumor Pattern Bootcamp</b><br><a href="https://www.youtube.com/results?search_query=brain+tumor+mri+radiology+teaching+cases">Watch videos</a><small>Why watch: teaches high-yield lesion pattern recognition from real cases.</small></div>
-                    <div class="resource"><b>Chest CT Rapid Reporting Series</b><br><a href="https://www.youtube.com/results?search_query=lung+ct+reporting+radiology+cases">Watch videos</a><small>Why watch: improves lung and mediastinal finding confidence.</small></div>
-                </div>
-            </div>
-            <div class="resource-box">
-                <h3>Books & Reading</h3>
-                <div class="resource-list">
-                    <div class="resource"><b>Grainger & Allison's Diagnostic Radiology</b><br><small>Gold-standard multi-volume reference for advanced imaging practice.</small></div>
-                    <div class="resource"><b>Fundamentals of Body CT</b><br><small>Practical framework for chest/abdomen/pelvis CT interpretation.</small></div>
-                    <div class="resource"><b>Learning Radiology</b><br><small>Fast pattern-based approach for day-to-day diagnostic accuracy.</small></div>
-                    <div class="resource"><b>Latest PubMed Imaging Papers</b><br><a href="https://pubmed.ncbi.nlm.nih.gov/?term=medical+imaging+diagnosis">Read latest studies</a><small>Stay current with evidence-backed model and imaging updates.</small></div>
-                </div>
-            </div>
+</div>
+<div class="processing-overlay" id="processingOverlay" hidden>
+    <div class="processing-card" role="status" aria-live="polite" aria-atomic="true">
+        <div class="processing-spinner" aria-hidden="true"></div>
+        <div class="processing-copy">
+            <strong id="processingTitle">Preparing scan</strong>
+            <p id="processingMessage">Preparing the image stack and interactive result.</p>
+            <div class="processing-progress" aria-hidden="true"><span></span></div>
         </div>
     </div>
 </div>
@@ -285,6 +401,92 @@
 {% block scripts %}
 <script>
     (function () {
+        document.querySelectorAll(".file-picker-input").forEach(function (input) {
+            input.addEventListener("change", function () {
+                var display = input.closest(".file-picker-control").querySelector(".file-picker-value");
+                var files = Array.prototype.slice.call(input.files || []);
+                display.textContent = files.length === 1
+                    ? files[0].name
+                    : files.length + " files selected";
+                display.title = files.map(function (file) { return file.name; }).join(", ");
+                var meta = input.closest(".file-picker-control").querySelector(".file-picker-meta");
+                if (meta) {
+                    var bytes = files.reduce(function (sum, file) { return sum + file.size; }, 0);
+                    var sizeLabel = bytes < 1024 * 1024
+                        ? (bytes / 1024).toFixed(0) + " KB"
+                        : (bytes / (1024 * 1024)).toFixed(1) + " MB";
+                    meta.textContent = files.length ? files.length + " slices · " + sizeLabel : "PNG/JPG slices";
+                }
+            });
+        });
+
+        document.querySelectorAll("form[data-loading-text]").forEach(function (form) {
+            form.addEventListener("submit", function (event) {
+                if (form.dataset.submitting === "true") {
+                    event.preventDefault();
+                    return;
+                }
+                var button = form.querySelector('button[type="submit"]');
+                if (!button) {
+                    return;
+                }
+                event.preventDefault();
+                form.dataset.submitting = "true";
+                button.disabled = true;
+                button.setAttribute("aria-busy", "true");
+                button.textContent = form.dataset.loadingText;
+                var overlay = document.getElementById("processingOverlay");
+                var title = document.getElementById("processingTitle");
+                if (overlay) {
+                    if (title) title.textContent = form.dataset.loadingText.replace(/\.\.\.$/, "");
+                    var message = document.getElementById("processingMessage");
+                    var selectedImages = Array.prototype.reduce.call(
+                        form.querySelectorAll('input[type="file"]'),
+                        function (total, input) { return total + (input.files ? input.files.length : 0); },
+                        0
+                    );
+                    if (message && selectedImages) {
+                        message.textContent = "Processing " + selectedImages + " selected image" +
+                            (selectedImages === 1 ? "" : "s") + " and preparing the interactive result.";
+                    }
+                    overlay.hidden = false;
+                    window.setTimeout(function () { HTMLFormElement.prototype.submit.call(form); }, 140);
+                } else {
+                    HTMLFormElement.prototype.submit.call(form);
+                }
+            });
+        });
+
+        var progressionType = document.getElementById("progressionDiseaseType");
+        var brainInterval = document.getElementById("progressionBrainInterval");
+        function updateBrainInterval() {
+            if (progressionType && brainInterval) {
+                brainInterval.hidden = progressionType.value !== "brain";
+            }
+        }
+        if (progressionType) {
+            progressionType.addEventListener("change", updateBrainInterval);
+            updateBrainInterval();
+        }
+
+        var diseaseType = document.querySelector('select[name="disease_type"]');
+        var organGuidance = document.getElementById("organGuidance");
+        var organDescriptions = {
+            heart: "Heart: upload the ordered image slices for one case.",
+            brain: "Brain: upload the ordered image slices for one case.",
+            lung: "Lung: upload the ordered image slices for one case.",
+            liver: "Liver: upload the ordered image slices for one case."
+        };
+        function updateOrganGuidance() {
+            if (diseaseType && organGuidance) {
+                organGuidance.textContent = organDescriptions[diseaseType.value];
+            }
+        }
+        if (diseaseType) {
+            diseaseType.addEventListener("change", updateOrganGuidance);
+            updateOrganGuidance();
+        }
+
         var fullscreenBtn = document.getElementById("fullscreenBtn");
         var vizStage = document.getElementById("vizStage");
         var resultsZone = document.getElementById("results");
@@ -298,10 +500,22 @@
                 }
             });
         }
+        document.addEventListener("fullscreenchange", function () {
+            if (window.Plotly) {
+                document.querySelectorAll(".plotly-graph-div").forEach(function (plot) {
+                    window.Plotly.Plots.resize(plot);
+                });
+            }
+        });
 
         if (shouldJumpToResults && resultsZone) {
             window.requestAnimationFrame(function () {
-                resultsZone.scrollIntoView({ behavior: "smooth", block: "start" });
+                window.requestAnimationFrame(function () {
+                    var behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                        ? "auto"
+                        : "smooth";
+                    resultsZone.scrollIntoView({ behavior: behavior, block: "start" });
+                });
             });
         }
     })();

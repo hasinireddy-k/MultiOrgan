@@ -1,14 +1,11 @@
-from organ_reconstruction.brain_progression import compare_brain_progression
-from organ_reconstruction.liver_progression import compare_liver_progression
-from organ_reconstruction.lung_progression import compare_lung_progression
-from organ_reconstruction.progression import compare_progression
-from scan_processing.scan_validation import validate_scan_folder
-
 from multi_organ_ai.analysis_service import risk_band
 from multi_organ_ai.model_catalog import PROGRESSION_MODEL_STACK, build_flow_metadata
 
 
 def progression_heart(folder_t1, folder_t2):
+    from organ_reconstruction.progression import compare_progression
+    from scan_processing.scan_validation import validate_scan_folder
+
     flow_meta = build_flow_metadata()
     ok_t1, msg_t1 = validate_scan_folder(folder_t1, "heart")
     ok_t2, msg_t2 = validate_scan_folder(folder_t2, "heart")
@@ -17,7 +14,7 @@ def progression_heart(folder_t1, folder_t2):
 
     fig, metrics = compare_progression(folder_t1, folder_t2)
     return {
-        "heart_progression_graph_html": fig.to_html(full_html=False),
+        "heart_progression_graph_html": fig.to_html(full_html=False, include_plotlyjs=False, config={"responsive": True, "displaylogo": False, "scrollZoom": True}),
         "heart_progression_disease_type": "Cardiac Tumor / Lesion",
         "heart_progression_model_method": PROGRESSION_MODEL_STACK,
         "heart_progression_model_version": flow_meta["model_version"],
@@ -33,6 +30,9 @@ def progression_heart(folder_t1, folder_t2):
 
 
 def progression_brain(folder_t1, folder_t2, interval_value, interval_unit):
+    from organ_reconstruction.brain_progression import compare_brain_progression
+    from scan_processing.scan_validation import validate_scan_folder
+
     flow_meta = build_flow_metadata()
     ok_t1, msg_t1 = validate_scan_folder(folder_t1, "brain")
     ok_t2, msg_t2 = validate_scan_folder(folder_t2, "brain")
@@ -46,7 +46,7 @@ def progression_brain(folder_t1, folder_t2, interval_value, interval_unit):
     normalized_monthly_growth = metrics["absolute_growth"] / monthly_scale
 
     return {
-        "brain_progression_graph_html": fig.to_html(full_html=False),
+        "brain_progression_graph_html": fig.to_html(full_html=False, include_plotlyjs=False, config={"responsive": True, "displaylogo": False, "scrollZoom": True}),
         "brain_progression_disease_type": "Brain Tumor",
         "brain_progression_model_method": PROGRESSION_MODEL_STACK,
         "brain_progression_model_version": flow_meta["model_version"],
@@ -64,6 +64,9 @@ def progression_brain(folder_t1, folder_t2, interval_value, interval_unit):
 
 
 def progression_lung(folder_t1, folder_t2):
+    from organ_reconstruction.lung_progression import compare_lung_progression
+    from scan_processing.scan_validation import validate_scan_folder
+
     flow_meta = build_flow_metadata()
     ok_t1, msg_t1 = validate_scan_folder(folder_t1, "lung")
     ok_t2, msg_t2 = validate_scan_folder(folder_t2, "lung")
@@ -72,7 +75,7 @@ def progression_lung(folder_t1, folder_t2):
 
     fig, metrics = compare_lung_progression(folder_t1, folder_t2)
     return {
-        "lung_progression_graph_html": fig.to_html(full_html=False),
+        "lung_progression_graph_html": fig.to_html(full_html=False, include_plotlyjs=False, config={"responsive": True, "displaylogo": False, "scrollZoom": True}),
         "lung_progression_disease_type": "Pulmonary Nodule / Lung Lesion",
         "lung_progression_model_method": PROGRESSION_MODEL_STACK,
         "lung_progression_model_version": flow_meta["model_version"],
@@ -88,6 +91,9 @@ def progression_lung(folder_t1, folder_t2):
 
 
 def progression_liver(folder_t1, folder_t2):
+    from organ_reconstruction.liver_progression import compare_liver_progression
+    from scan_processing.scan_validation import validate_scan_folder
+
     flow_meta = build_flow_metadata()
     ok_t1, msg_t1 = validate_scan_folder(folder_t1, "liver")
     ok_t2, msg_t2 = validate_scan_folder(folder_t2, "liver")
@@ -96,7 +102,7 @@ def progression_liver(folder_t1, folder_t2):
 
     fig, metrics = compare_liver_progression(folder_t1, folder_t2)
     return {
-        "liver_progression_graph_html": fig.to_html(full_html=False),
+        "liver_progression_graph_html": fig.to_html(full_html=False, include_plotlyjs=False, config={"responsive": True, "displaylogo": False, "scrollZoom": True}),
         "liver_progression_disease_type": "Hepatic Lesion / Liver Tumor",
         "liver_progression_model_method": PROGRESSION_MODEL_STACK,
         "liver_progression_model_version": flow_meta["model_version"],
