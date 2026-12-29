@@ -73,6 +73,14 @@ class AuthenticationSecurityTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Invalid credentials", response.data)
 
+    def test_demo_credentials_are_not_shown_in_production(self):
+        with app_module.app.test_client() as client:
+            with patch.object(app_module, "APP_ENV", "production"):
+                response = client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(b"doctor123", response.data)
+
 
 if __name__ == "__main__":
     unittest.main()

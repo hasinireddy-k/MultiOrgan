@@ -212,6 +212,7 @@ def render_home(**kwargs):
         doctor_profile=profile,
         profile_data=profile_data,
         has_output=has_output,
+        show_demo_credentials=APP_ENV != "production",
         **kwargs,
     )
 

@@ -22,7 +22,9 @@
                             <span class="tag">Scan workflows</span>
                             <span class="tag">Doctor-first</span>
                         </div>
-                        <div class="info-note">Demo access: <strong>doctor</strong> / <strong>doctor123</strong></div>
+                        {% if show_demo_credentials %}
+                            <div class="info-note">Demo access: <strong>doctor</strong> / <strong>doctor123</strong></div>
+                        {% endif %}
                     </div>
                     <div class="home-visual">
                         <div class="brain-center">
